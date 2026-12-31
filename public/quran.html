@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#14532d">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>تطبيق القرآن الكريم</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        @font-face {
+            font-family: 'Amiri Quran';
+            src: url('./fonts/AmiriQuran-Regular.ttf') format('truetype');
+            font-weight: 400;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        :root {
+            --bg-color: #FDFBF7; 
+            --primary: #14532d; 
+            --accent: #d97706; 
+            --text-color: #232323;
+            --card-bg: #ffffff;
+            --border-color: #f3f4f6;
+            --text-muted: #4b5563;
+        }
+
+        body.dark-mode {
+            --bg-color: #121212;
+            --primary: #a7f3d0; 
+            --accent: #fbbf24;
+            --text-color: #e5e7eb;
+            --card-bg: #1e1e1e;
+            --border-color: #2d2d2d;
+            --text-muted: #9ca3af;
+        }
+        
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            -webkit-tap-highlight-color: transparent;
+            overflow: hidden; 
+        }
+
+        .bg-white, .bg-amber-100 { background-color: var(--card-bg) !important; }
+        .text-gray-800, .text-gray-700 { color: var(--text-color) !important; }
+        .text-gray-500 { color: var(--text-muted) !important; }
+        .border-gray-100, .border-gray-200, .border-amber-300 { border-color: var(--border-color) !important; }
+        .bg-emerald-50 { background-color: rgba(20, 83, 45, 0.15) !important; color: var(--primary) !important; }
+        
+        .font-quran {
+            font-family: 'Amiri Quran', 'Amiri', serif;
+            font-weight: 400;
+            font-feature-settings: "kern" 1, "liga" 1, "rlig" 1, "mark" 1, "mkmk" 1;
+            text-rendering: optimizeLegibility;
+        }
+
+        .quran-text {
+            font-family: 'Amiri Quran', 'Amiri', serif;
+            font-weight: 400;
+            font-size: 1.7rem;
+            line-height: 2.35;
+            text-align: justify;
+            text-justify: inter-word;
+            font-feature-settings: "kern" 1, "liga" 1, "rlig" 1, "mark" 1, "mkmk" 1;
+            text-rendering: optimizeLegibility;
+        }
+
+        .ayah-wrapper {
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background-color 0.2s ease;
+        }
+
+        .ayah-wrapper:hover {
+            background-color: rgba(20, 83, 45, 0.08);
+        }
+
+        body.dark-mode .ayah-wrapper:hover {
+            background-color: rgba(167, 243, 208, 0.12);
+        }
+
+        .ayah-end {
+            font-family: 'Amiri Quran', 'Amiri', serif;
+            font-weight: 400;
+            color: var(--accent);
+            font-size: 1.05em;
+            margin: 0 3px;
+            white-space: nowrap;
+            direction: ltr;
+            unicode-bidi: isolate;
+            font-feature-settings: "kern" 1, "liga" 1, "rlig" 1, "mark" 1, "mkmk" 1;
+            text-rendering: optimizeLegibility;
+        }
+
+        .reader-meta-bar {
+            display: none;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-around;
+            gap: 0.25rem 0.625rem;
+            position: relative;
+            z-index: 15;
+            flex-shrink: 0;
+            min-height: 40px;
+            padding: 0.5rem 0.75rem;
+            background-color: var(--card-bg);
+            border-bottom: 1.5px solid var(--border-color);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 0.8rem;
+        }
+
+        .reader-meta-bar.is-visible {
+            display: flex;
+        }
+
+        .reader-meta-sep {
+            width: 1px;
+            height: 1.1rem;
+            background-color: var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .surah-title-banner {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            margin: 0 auto 1.25rem;
+            padding: 0.6rem 1.25rem;
+            max-width: 24rem;
+            background-color: var(--card-bg);
+            border: 1.5px solid var(--border-color);
+            border-radius: 0.875rem;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+            color: var(--primary);
+        }
+
+        .surah-title-ornament {
+            width: 0.45rem;
+            height: 0.45rem;
+            transform: rotate(45deg);
+            background-color: var(--accent);
+            flex-shrink: 0;
+            opacity: 0.85;
+        }
+
+        .view-section {
+            display: none;
+            height: 100%;
+            overflow-y: auto;
+            padding-bottom: 90px; 
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        #view-home {
+            padding-bottom: calc(130px + env(safe-area-inset-bottom, 0px));
+        }
+
+        #view-dua {
+            padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px));
+        }
+
+        .gharib-heading {
+            color: var(--accent);
+        }
+
+        .gharib-term {
+            font-weight: 700;
+            color: #92400e;
+            background-color: rgba(217, 119, 6, 0.14);
+            padding: 0.08rem 0.35rem;
+            border-radius: 0.3rem;
+            margin: 0 0.1rem;
+        }
+
+        body.dark-mode .gharib-term {
+            color: #fcd34d;
+            background-color: rgba(251, 191, 36, 0.18);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        body.dark-mode ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+
+        #toast {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 50;
+            pointer-events: none;
+        }
+        #toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+    </style>
+
+    <!-- ملفات البيانات المحلية للتشغيل بدون إنترنت -->
+    <script src="./data/quran-data.js"></script>
+    <script src="./data/tafsir-data.js"></script>
+    <script src="./data/gharib-data.js"></script>
+</head>
+<body class="flex flex-col h-screen h-[100dvh]">
+
+    <header class="bg-emerald-900 text-amber-50 px-3 py-3 sm:p-4 shadow-md flex flex-wrap justify-between items-center gap-2 z-20 relative shrink-0">
+        <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+            <button id="btn-back" class="hidden text-lg sm:text-xl p-1.5 sm:p-2 active:scale-95 transition-transform shrink-0" onclick="goHome()" aria-label="العودة">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+            <h1 id="header-title" class="text-xl sm:text-2xl font-bold font-amiri tracking-wider truncate">القرآن الكريم</h1>
+        </div>
+        <div class="flex gap-1.5 sm:gap-2.5 items-center flex-wrap">
+            <button id="btn-install-app" class="text-[11px] sm:text-xs bg-emerald-800/90 hover:bg-emerald-700 text-amber-50 px-2 sm:px-2.5 py-1.5 rounded-lg font-cairo flex items-center gap-1.5 border border-emerald-700/60 shadow-xs active:scale-95 transition-all whitespace-nowrap" onclick="handleInstallClick()" title="تثبيت التطبيق على جهازك">
+                <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                <span class="hidden sm:inline" id="btn-install-text">تثبيت التطبيق</span>
+                <span class="sm:hidden" id="btn-install-text-mobile">تثبيت</span>
+            </button>
+            <button id="dark-mode-toggle" class="text-[11px] sm:text-xs bg-emerald-800/90 hover:bg-emerald-700 text-amber-50 px-2 sm:px-2.5 py-1.5 rounded-lg font-cairo flex items-center gap-1.5 border border-emerald-700/60 shadow-xs active:scale-95 transition-all whitespace-nowrap" onclick="toggleDarkMode()" title="الوضع المظلم">
+                <span id="dark-mode-icon" class="inline-flex items-center shrink-0"><svg class="w-3.5 h-3.5 text-amber-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
+                <span id="dark-mode-label">الوضع المظلم</span>
+            </button>
+            <button id="header-bookmark-btn" class="hidden text-[11px] sm:text-xs bg-emerald-800/90 hover:bg-emerald-700 text-amber-300 px-2 sm:px-2.5 py-1.5 rounded-lg font-cairo flex items-center gap-1.5 border border-emerald-700/60 shadow-xs active:scale-95 transition-all whitespace-nowrap" onclick="saveCurrentBookmark()" title="حفظ العلامة">
+                <svg id="header-bookmark-icon" class="w-3.5 h-3.5 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+                <span>حفظ العلامة</span>
+            </button>
+        </div>
+    </header>
+
+    <div id="reader-meta-bar" class="reader-meta-bar flex-wrap items-center justify-around gap-x-2.5 gap-y-1 text-xs sm:text-sm font-cairo font-bold" aria-label="موضع القراءة الحالي">
+        <span class="whitespace-nowrap">سورة <span id="meta-surah" style="color: var(--accent);">الفاتحة</span></span>
+        <span class="reader-meta-sep" aria-hidden="true"></span>
+        <span class="whitespace-nowrap">الجزء <span id="meta-juz" style="color: var(--accent);">١</span></span>
+        <span class="reader-meta-sep" aria-hidden="true"></span>
+        <span class="whitespace-nowrap">الحزب <span id="meta-hizb" style="color: var(--accent);">١</span></span>
+        <span class="reader-meta-sep" aria-hidden="true"></span>
+        <span id="meta-quarter" class="whitespace-nowrap">الربع الأول</span>
+    </div>
+
+    <main class="flex-1 min-h-0 relative overflow-hidden bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDQwIDQwIj48cGF0aCBkPSJNMjAgMjBjNS41MjMgMCAxMC00LjQ3NyAxMC0xMHMtNC40NzctMTAtMTAtMTAtMTAtIGNwLTUuNTIzIDAtMTAtNC40NzctMTAtMTBzNC40NzctMQAxMC0xMCAxMCA0LjQ3NyAxMCAxMHYxMGgtMjB2LTEwaDIweiIgnZmlsbD0iIzE0NTMyZCIgZmlsbC1vcGFjaXR5PSIwLjAyIi8+PC9zdmc+')]">
+        
+        <section id="view-home" class="view-section active p-4 pb-28">
+            <!-- خانة تثبيت التطبيق -->
+            <div id="pwa-install-card" class="bg-gradient-to-l from-emerald-900 to-emerald-800 text-amber-50 rounded-xl p-4 mb-4 shadow-sm border border-emerald-700 flex flex-col sm:flex-row items-center justify-between gap-3 text-right">
+                <div class="flex items-center gap-3 w-full sm:w-auto">
+                    <div class="w-11 h-11 rounded-xl bg-amber-400/20 text-amber-300 flex items-center justify-center shrink-0 border border-amber-400/30">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-sm sm:text-base text-amber-100 flex items-center gap-2">
+                            <span>خانة تثبيت التطبيق</span>
+                            <span id="pwa-installed-badge" class="hidden text-[11px] bg-emerald-700 text-emerald-100 px-2 py-0.5 rounded-full border border-emerald-500 font-normal">
+                                مثبت على جهازك ✓
+                            </span>
+                        </h3>
+                        <p class="text-xs text-emerald-100/80 mt-0.5">
+                            ثبّت المصحف كبرنامج مستقل على شاشة هاتفك أو جهازك للوصول المباشر وقراءة القرآن والتفسير بدون إنترنت.
+                        </p>
+                    </div>
+                </div>
+                <button onclick="handleInstallClick()" class="w-full sm:w-auto shrink-0 bg-amber-500 hover:bg-amber-400 text-emerald-950 font-bold px-4 py-2 rounded-xl shadow-xs transition-transform active:scale-95 flex items-center justify-center gap-2 text-xs sm:text-sm cursor-pointer">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                    <span id="pwa-card-btn-text">تثبيت التطبيق الآن</span>
+                </button>
+            </div>
+
+            <div id="download-banner" class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 mb-6 shadow-sm flex items-center justify-between text-right">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5 text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-emerald-900 text-sm">المصحف والتفسير مثبتان ويعملان بدون إنترنت</h3>
+                        <p class="text-xs text-emerald-800/80">يعمل التطبيق كاملاً مع التفسير الميسر ومعاني الكلمات بدون الحاجة لتحميل.</p>
+                    </div>
+                </div>
+            </div>
+
+            <h2 class="text-emerald-800 font-bold text-lg mb-3 flex items-center gap-2">
+                <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> فهرس السور
+            </h2>
+            <div id="surah-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+            </div>
+        </section>
+
+        <section id="view-reader" class="view-section px-4 pt-5 pb-24">
+            <div id="surah-title-banner" class="surah-title-banner">
+                <span class="surah-title-ornament" aria-hidden="true"></span>
+                <h2 id="surah-title-banner-text" class="font-amiri font-bold text-2xl sm:text-3xl leading-snug">سورة الفاتحة</h2>
+                <span class="surah-title-ornament" aria-hidden="true"></span>
+            </div>
+            <div id="bismillah-header" class="hidden text-center mb-8 mt-1">
+                <h2 class="font-quran font-normal text-3xl leading-relaxed text-emerald-900 bg-emerald-50 py-3 rounded-xl border border-emerald-100 shadow-sm inline-block px-10">
+                    بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
+                </h2>
+            </div>
+            
+            <div id="quran-content" class="quran-text pb-4">
+            </div>
+            
+            <div class="flex justify-between mt-4 mb-10 border-t border-gray-200 pt-5">
+                <button id="btn-next-surah" onclick="loadNextSurah()" class="bg-emerald-100 text-emerald-900 px-4 py-2 rounded-lg font-semibold flex items-center gap-2 active:bg-emerald-200">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg> السورة التالية
+                </button>
+                <button id="btn-prev-surah" onclick="loadPrevSurah()" class="bg-emerald-100 text-emerald-900 px-4 py-2 rounded-lg font-semibold flex items-center gap-2 active:bg-emerald-200">
+                    السورة السابقة <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+            </div>
+        </section>
+
+        <section id="view-dua" class="view-section p-4">
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 text-center">
+                <svg class="w-11 h-11 text-amber-500 mx-auto mb-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 19v-7.5a1.5 1.5 0 0 0-3 0V15l-1.5-2.5a1.3 1.3 0 0 0-2.2 1.3L7 19c.6 1.2 1.7 2 3 2h1v-2Z"/><path d="M13 19v-7.5a1.5 1.5 0 0 1 3 0V15l1.5-2.5a1.3 1.3 0 0 1 2.2 1.3L17 19c-.6 1.2-1.7 2-3 2h-1v-2Z"/><path d="M8.5 8.5V4.8a1.3 1.3 0 0 1 2.6 0V10"/><path d="M15.5 8.5V4.8a1.3 1.3 0 0 0-2.6 0V10"/></svg>
+                <h2 class="font-amiri text-3xl text-emerald-900 font-bold mb-6 border-b pb-4">دعاء ختم القرآن الكريم</h2>
+                
+                <div class="font-amiri text-2xl leading-loose text-gray-800 text-justify">
+                    <p class="mb-4">صَدَقَ اللهُ العَلِيُّ العَظِيْمُ، وَصَدَقَ رَسُوْلُهُ النَّبِيُّ الكَرِيْمُ، وَنَحْنُ عَلَى ذَلِكَ مِنَ الشَّاهِدِيْنَ.</p>
+                    <p class="mb-4 text-emerald-900 font-bold">اللَّهُمَّ ارْحَمْنِي بالقُرْءَانِ وَاجْعَلهُ لِي إِمَاماً وَنُوراً وَهُدًى وَرَحْمَةً.</p>
+                    <p class="mb-4">اللَّهُمَّ ذَكِّرْنِي مِنْهُ مَانَسِيتُ وَعَلِّمْنِي مِنْهُ مَاجَهِلْتُ وَارْزُقْنِي تِلاَوَتَهُ آنَاءَ اللَّيْلِ وَأَطْرَافَ النَّهَارِ وَاجْعَلْهُ لِي حُجَّةً يَارَبَّ العَالَمِينَ.</p>
+                    <p class="mb-4">اللَّهُمَّ أَصْلِحْ لِي دِينِي الَّذِي هُوَ عِصْمَةُ أَمْرِي، وَأَصْلِحْ لِي دُنْيَايَ الَّتِي فِيهَا مَعَاشِي، وَأَصْلِحْ لِي آخِرَتِي الَّتِي فِيهَا مَعَادِي، وَاجْعَلِ الحَيَاةَ زِيَادَةً لِي فِي كُلِّ خَيْرٍ وَاجْعَلِ المَوْتَ رَاحَةً لِي مِنْ كُلِّ شَرٍّ.</p>
+                    <p class="mb-4">اللَّهُمَّ إِنِّي أَسْأَلُكَ مُوجِبَاتِ رَحْمَتِكَ وَعَزَائِمِ مَغْفِرَتِكَ وَالسَّلاَمَةَ مِنْ كُلِّ إِثْمٍ وَالغَنِيمَةَ مِنْ كُلِّ بِرٍّ وَالفَوْزَ بِالجَنَّةِ وَالنَّجَاةَ مِنَ النَّارِ.</p>
+                    <p>رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ وَصَلَّى اللهُ عَلَى سَيِّدِنَا وَنَبِيِّنا مُحَمَّدٍ وَعَلَى آلِهِ وَأَصْحَابِهِ الأَخْيَارِ وَسَلَّمَ تَسليمَاً كَثِيراً.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <nav class="bg-white border-t border-gray-200 fixed bottom-0 w-full flex justify-around p-2 text-gray-500 z-30 shadow-[0_-5px_15px_rgba(0,0,0,0.03)] pb-safe">
+        <button onclick="switchView('home')" id="tab-home" class="flex flex-col items-center p-2 text-emerald-800 transition-colors flex-1">
+            <svg class="w-5 h-5 mb-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><polyline points="10 2 10 10 13 7 16 10 16 2"/></svg>
+            <span class="text-xs font-bold">الفهرس</span>
+        </button>
+        <button onclick="loadBookmark()" class="flex flex-col items-center p-2 hover:text-emerald-800 transition-colors flex-1">
+            <svg class="w-5 h-5 mb-1" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+            <span class="text-xs font-bold">العلامة</span>
+        </button>
+        <button onclick="switchView('dua')" id="tab-dua" class="flex flex-col items-center p-2 hover:text-emerald-800 transition-colors flex-1">
+            <svg class="w-5 h-5 mb-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 19v-7.5a1.5 1.5 0 0 0-3 0V15l-1.5-2.5a1.3 1.3 0 0 0-2.2 1.3L7 19c.6 1.2 1.7 2 3 2h1v-2Z"/><path d="M13 19v-7.5a1.5 1.5 0 0 1 3 0V15l1.5-2.5a1.3 1.3 0 0 1 2.2 1.3L17 19c-.6 1.2-1.7 2-3 2h-1v-2Z"/><path d="M8.5 8.5V4.8a1.3 1.3 0 0 1 2.6 0V10"/><path d="M15.5 8.5V4.8a1.3 1.3 0 0 0-2.6 0V10"/></svg>
+            <span class="text-xs font-bold">دعاء الختم</span>
+        </button>
+    </nav>
+
+    <!-- نافذة التفسير ومعاني الكلمات -->
+    <div id="tafsir-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs transition-opacity duration-300">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[88vh] flex flex-col border border-gray-100 overflow-hidden text-right" style="background-color: var(--card-bg); color: var(--text-color); border-color: var(--border-color);">
+            <!-- شريط العنوان -->
+            <div class="p-4 border-b flex justify-between items-center shrink-0" style="border-color: var(--border-color);">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-800 flex items-center justify-center">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-base md:text-lg">التفسير ومعاني الكلمات</h3>
+                        <p id="tafsir-surah-info" class="text-xs text-gray-500 font-cairo">سورة ... - الآية ...</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="changeTafsirFontSize()" class="w-8 h-8 rounded-lg border flex items-center justify-center text-sm active:scale-95 transition-transform" style="border-color: var(--border-color);" title="تغيير حجم الخط">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" x2="15" y1="20" y2="20"/><line x1="12" x2="12" y1="4" y2="20"/></svg>
+                    </button>
+                    <button onclick="closeTafsirModal()" class="px-3 h-8 rounded-lg border flex items-center justify-center text-xs font-bold font-cairo active:scale-95 transition-transform" style="border-color: var(--border-color);" title="إغلاق">
+                        إغلاق
+                    </button>
+                </div>
+            </div>
+
+            <!-- المحتوى القابل للتمرير -->
+            <div class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
+                <!-- نص الآية الكريمة -->
+                <div class="p-4 rounded-xl border text-center" style="background-color: rgba(217, 119, 6, 0.08); border-color: rgba(217, 119, 6, 0.25);">
+                    <span class="text-xs font-bold text-amber-700 block mb-1">الآية الكريمة</span>
+                    <p id="tafsir-ayah-text" class="font-quran font-normal text-xl sm:text-2xl leading-[2.3]"></p>
+                </div>
+
+                <!-- قسم معاني الكلمات والمفردات -->
+                <div id="tafsir-words-section" class="space-y-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                        <h4 class="font-bold text-sm text-emerald-800">معاني الكلمات والمفردات الغريبة:</h4>
+                    </div>
+                    <div id="tafsir-words-list" class="space-y-2"></div>
+                </div>
+
+                <!-- قسم مفردات الآية من كتاب التبيان في تفسير غريب القرآن (بدون حقوق ملكية) -->
+                <div id="tafsir-gharib-section" class="space-y-2">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-amber-600"></span>
+                            <h4 class="font-bold text-sm gharib-heading">مفردات الآية (التبيان في تفسير غريب القرآن):</h4>
+                        </div>
+                        <span class="text-[11px] text-gray-500">ابن الهائم (ت ٨١٥ هـ) — بدون حقوق ملكية</span>
+                    </div>
+                    <div id="tafsir-gharib-text" class="font-amiri text-lg leading-relaxed p-4 rounded-xl border whitespace-pre-line" style="border-color: rgba(217, 119, 6, 0.3); background-color: rgba(217, 119, 6, 0.05);">
+                    </div>
+                </div>
+
+                <!-- قسم التفسير الميسر -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                            <h4 class="font-bold text-sm text-emerald-800">التفسير الميسر:</h4>
+                        </div>
+                        <span class="text-[11px] text-gray-500">مجمع الملك فهد</span>
+                    </div>
+                    <div id="tafsir-content-text" class="font-amiri text-lg leading-relaxed p-4 rounded-xl border" style="border-color: var(--border-color); background-color: rgba(20, 83, 45, 0.04);">
+                    </div>
+                </div>
+            </div>
+
+            <!-- شريط الأزرار والتنقل -->
+            <div class="p-3 border-t flex justify-between items-center gap-2 shrink-0" style="border-color: var(--border-color); background-color: var(--card-bg);">
+                <button id="btn-tafsir-prev" onclick="navigateTafsir(-1)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-800 flex items-center gap-1 active:scale-95 disabled:opacity-40">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg> الآية السابقة
+                </button>
+                <button onclick="copyTafsirText()" class="px-3 py-1.5 rounded-lg text-xs font-bold border flex items-center gap-1.5 active:scale-95" style="border-color: var(--border-color);">
+                    <span id="copy-tafsir-icon" class="inline-flex items-center shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></span>
+                    <span id="copy-tafsir-text">نسخ التفسير</span>
+                </button>
+                <button id="btn-tafsir-next" onclick="navigateTafsir(1)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-800 flex items-center gap-1 active:scale-95 disabled:opacity-40">
+                    الآية التالية <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة دليل تثبيت التطبيق -->
+    <div id="install-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs transition-opacity duration-300">
+        <div class="rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden text-right" style="background-color: var(--card-bg); color: var(--text-color); border: 1px solid var(--border-color);">
+            <div class="bg-emerald-900 text-amber-50 p-4 flex justify-between items-center shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-amber-400/20 text-amber-300 flex items-center justify-center border border-amber-400/30">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg font-cairo">تثبيت تطبيق القرآن الكريم</h3>
+                        <p class="text-[11px] text-amber-200/80">تشغيل كتطبيق مستقل على هاتفك أو حاسوبك بدون إنترنت</p>
+                    </div>
+                </div>
+                <button onclick="closeInstallModal()" class="text-amber-100 hover:text-white p-1 active:scale-95 transition-transform" aria-label="إغلاق">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-4 text-sm font-cairo">
+                <div id="install-iframe-notice" class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-900 dark:text-amber-200">
+                    <div class="flex items-start gap-2.5">
+                        <svg class="w-4 h-4 text-amber-600 dark:text-amber-400 mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                        <div>
+                            <h4 class="font-bold text-xs sm:text-sm mb-1">لماذا لا تظهر نافذة التثبيت التلقائية هنا؟</h4>
+                            <p class="text-xs leading-relaxed opacity-90">
+                                لأن التطبيق معروض حالياً داخل <strong>نافذة معاينة تجريبية (iframe)</strong> تحجب المتصفحات داخلها طلبات التثبيت التلقائي لأسباب أمنية. لتثبيته بنقرة واحدة، انسخ رابط التطبيق وافتحه في متصفحك الأساسي.
+                            </p>
+                            <div class="mt-3 flex flex-wrap gap-2">
+                                <button onclick="copyAppUrl()" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs transition-colors">
+                                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                                    <span id="copy-url-btn-text">نسخ رابط التطبيق</span>
+                                </button>
+                                <a href="javascript:void(0)" onclick="window.open(window.location.href, '_blank')" class="px-3 py-1.5 rounded-lg border border-amber-600/40 text-amber-900 dark:text-amber-100 hover:bg-amber-500/20 font-bold text-xs flex items-center gap-1.5 transition-colors">
+                                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+                                    <span>فتح في نافذة مستقلة</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="direct-install-box" class="hidden p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-center">
+                    <p class="font-bold text-emerald-900 dark:text-emerald-200 mb-2.5 text-sm">متصفحك يدعم التثبيت المباشر بنقرة واحدة!</p>
+                    <button onclick="triggerDirectInstall()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-amber-50 font-bold text-sm shadow-md flex items-center justify-center gap-2 active:scale-95 transition-transform">
+                        <svg class="w-4 h-4 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                        <span>تثبيت التطبيق الآن على الجهاز</span>
+                    </button>
+                </div>
+
+                <div class="p-4 rounded-xl border" style="border-color: var(--border-color); background-color: var(--bg-color);">
+                    <div class="flex items-center gap-2 mb-3">
+                        <svg class="w-5 h-5 text-emerald-800 dark:text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z"/></svg>
+                        <h4 class="font-bold text-sm text-emerald-900 dark:text-emerald-300">طريقة التثبيت على أجهزة آيفون وآيباد (iOS Safari)</h4>
+                    </div>
+                    <div class="space-y-2.5 text-xs sm:text-sm text-gray-700 dark:text-gray-300">
+                        <div class="flex items-start gap-2.5">
+                            <span class="w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-200 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">١</span>
+                            <p>افتح التطبيق في <strong>Safari</strong> ثم اضغط على زر <strong>المشاركة <svg class="w-3.5 h-3.5 inline mx-1 text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" x2="12" y1="2" y2="15"/></svg></strong> أسفل الشاشة.</p>
+                        </div>
+                        <div class="flex items-start gap-2.5">
+                            <span class="w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-200 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">٢</span>
+                            <p>مرر للأسفل واختر <strong>«إضافة إلى الشاشة الرئيسية» (Add to Home Screen <svg class="w-3.5 h-3.5 inline mx-1 text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>)</strong>.</p>
+                        </div>
+                        <div class="flex items-start gap-2.5">
+                            <span class="w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-200 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">٣</span>
+                            <p>اضغط <strong>إضافة (Add)</strong> بالأعلى لتظهر أيقونة المصحف الشريف على هاتفك وتعمل دون إنترنت.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-xl border" style="border-color: var(--border-color); background-color: var(--bg-color);">
+                    <div class="flex items-center gap-2 mb-3">
+                        <svg class="w-5 h-5 text-emerald-800 dark:text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M17.523 15.341a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5m-11.046 0a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5m11.405-6.02 1.997-3.46a.416.416 0 0 0-.152-.567.416.416 0 0 0-.568.152L17.137 8.95a11.79 11.79 0 0 0-5.137-1.15c-1.852 0-3.598.414-5.137 1.15L4.841 5.446a.416.416 0 0 0-.568-.152.416.416 0 0 0-.152.567l1.997 3.46C2.688 11.186.343 14.659 0 18.761h24c-.343-4.102-2.688-7.575-6.118-9.44"/></svg>
+                        <h4 class="font-bold text-sm text-emerald-900 dark:text-emerald-300">طريقة التثبيت على أندرويد والكمبيوتر (Chrome / Edge)</h4>
+                    </div>
+                    <div class="space-y-2.5 text-xs sm:text-sm text-gray-700 dark:text-gray-300">
+                        <div class="flex items-start gap-2.5">
+                            <span class="w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-200 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">١</span>
+                            <p>اضغط على قائمة المتصفح <strong>(ثلاث نقاط ⋮)</strong> في أعلى الزاوية.</p>
+                        </div>
+                        <div class="flex items-start gap-2.5">
+                            <span class="w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-200 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">٢</span>
+                            <p>اختر <strong>«تثبيت التطبيق» (Install app)</strong> أو <strong>«إضافة إلى الشاشة الرئيسية»</strong>.</p>
+                        </div>
+                        <div class="flex items-start gap-2.5">
+                            <span class="w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-200 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">٣</span>
+                            <p>أكد التثبيت ليعمل التطبيق كنافذة أصلية سريعة وبدون إنترنت في أي وقت.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-3.5 border-t flex items-center justify-between gap-3 shrink-0" style="border-color: var(--border-color); background-color: var(--card-bg);">
+                <button onclick="copyAppUrl()" class="px-3 py-2 rounded-xl text-xs font-bold border flex items-center gap-1.5 active:scale-95 transition-colors" style="border-color: var(--border-color);">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                    <span>نسخ الرابط</span>
+                </button>
+                <button onclick="closeInstallModal()" class="px-5 py-2 rounded-xl text-xs font-bold bg-emerald-800 hover:bg-emerald-700 text-white active:scale-95 transition-colors">
+                    حسناً، فهمت
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="bg-gray-900 text-white px-6 py-3 rounded-full shadow-lg font-cairo text-sm flex items-center gap-3">
+        <span id="toast-icon" class="inline-flex items-center shrink-0"><svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span>
+        <span id="toast-message">رسالة التنبيه</span>
+    </div>
+
+    <script>
+        const SVG_SUN = '<svg class="w-3.5 h-3.5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
+        const SVG_MOON = '<svg class="w-3.5 h-3.5 text-amber-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+        const SVG_COPY = '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>';
+        const SVG_CHECK = '<svg class="w-3.5 h-3.5 text-green-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+        const SVG_CHECK_CIRCLE = '<svg class="w-4 h-4 text-green-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>';
+        const SVG_ERROR_CIRCLE = '<svg class="w-4 h-4 text-red-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>';
+        const SVG_INFO_CIRCLE = '<svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>';
+
+        function toggleDarkMode() {
+            const isDark = document.body.classList.toggle('dark-mode');
+            const btn = document.getElementById('dark-mode-toggle');
+            const icon = document.getElementById('dark-mode-icon');
+            const label = document.getElementById('dark-mode-label');
+            if (isDark) {
+                if (icon) icon.innerHTML = SVG_SUN;
+                if (label) label.textContent = 'الوضع النهاري';
+                if (btn) btn.title = 'الوضع النهاري';
+                localStorage.setItem('quran_dark_mode', 'enabled');
+            } else {
+                if (icon) icon.innerHTML = SVG_MOON;
+                if (label) label.textContent = 'الوضع المظلم';
+                if (btn) btn.title = 'الوضع المظلم';
+                localStorage.setItem('quran_dark_mode', 'disabled');
+            }
+        }
+
+        function checkSavedTheme() {
+            if (localStorage.getItem('quran_dark_mode') === 'enabled') {
+                document.body.classList.add('dark-mode');
+                const btn = document.getElementById('dark-mode-toggle');
+                const icon = document.getElementById('dark-mode-icon');
+                const label = document.getElementById('dark-mode-label');
+                if (icon) icon.innerHTML = SVG_SUN;
+                if (label) label.textContent = 'الوضع النهاري';
+                if (btn) btn.title = 'الوضع النهاري';
+            }
+        }
+
+        const SURAH_NAMES = ["الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس","هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه","الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة","الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج","نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس","التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد","الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات","القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس"];
+        
+        let currentView = 'home';
+        let currentSurahId = null;
+        let currentSurahObj = null;
+        let activeAyahInView = 1;
+        let ayahScrollHandler = null;
+        let ayahScrollRaf = 0;
+        let wakeLock = null;
+        
+        const formatQuranDisplayText = (text) =>
+            text
+                .replace(/\u0653/g, '\u06E4')
+                .replace(/\u06E5\u06E4\u0640\u0654\u064F/g, '\u0648\u06E4\u0621\u064F')
+                .replace(/\u06E6(?=\u0650?[\u0621-\u064A])/g, '\u0640\u06E7')
+                .replace(/([\u064B\u064C\u064D])[\u06E2\u06ED](?![\u0627\u0649\u0670\u06E4\u0653\s\u06D6-\u06DE\u06DF-\u06E1\u06E3\u06E9-\u06EC]*\u0628)/g, '$1');
+
+        const toArabicNumeral = (num) => {
+            const arabicNumbers = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+            return num.toString().split('').map(c => arabicNumbers[c]).join('');
+        };
+
+        const QUARTER_NAMES = ['الربع الأول', 'الربع الثاني', 'الربع الثالث', 'الربع الرابع'];
+
+        function getAyahWithMeta(surahData, ayahNum) {
+            let ayah = surahData && surahData.ayahs ? surahData.ayahs.find(a => a.numberInSurah === ayahNum) : null;
+            if ((!ayah || !ayah.hizbQuarter) && window.QURAN_DATA && surahData) {
+                const freshSurah = window.QURAN_DATA.find(s => s.number === surahData.number);
+                const freshAyah = freshSurah && freshSurah.ayahs ? freshSurah.ayahs.find(a => a.numberInSurah === ayahNum) : null;
+                if (freshAyah) ayah = freshAyah;
+            }
+            return ayah;
+        }
+
+        function getQuranPosition(ayah) {
+            if (!ayah) return null;
+            const hq = ayah.hizbQuarter || 1;
+            const juz = ayah.juz || Math.floor((hq - 1) / 8) + 1;
+            const hizb = Math.floor((hq - 1) / 4) + 1;
+            const quarter = ((hq - 1) % 4) + 1;
+            return {
+                juz,
+                hizb,
+                quarter,
+                hizbQuarter: hq,
+                quarterName: QUARTER_NAMES[quarter - 1]
+            };
+        }
+
+        function updateReaderMetaBar(surahData, ayahNum) {
+            const surahEl = document.getElementById('meta-surah');
+            if (surahEl && surahData && SURAH_NAMES[surahData.number - 1]) {
+                surahEl.textContent = SURAH_NAMES[surahData.number - 1];
+            }
+            const ayah = getAyahWithMeta(surahData, ayahNum);
+            const pos = getQuranPosition(ayah);
+            if (!pos) return;
+            const juzEl = document.getElementById('meta-juz');
+            const hizbEl = document.getElementById('meta-hizb');
+            const qEl = document.getElementById('meta-quarter');
+            if (juzEl) juzEl.textContent = toArabicNumeral(pos.juz);
+            if (hizbEl) hizbEl.textContent = toArabicNumeral(pos.hizb);
+            if (qEl) qEl.textContent = pos.quarterName;
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+            
+            toastMsg.textContent = message;
+            if (toastIcon) {
+                if (type === 'success') toastIcon.innerHTML = SVG_CHECK_CIRCLE;
+                else if (type === 'error') toastIcon.innerHTML = SVG_ERROR_CIRCLE;
+                else toastIcon.innerHTML = SVG_INFO_CIRCLE;
+            }
+            
+            toast.classList.add('show');
+            setTimeout(() => { toast.classList.remove('show'); }, 3000);
+        }
+
+        async function requestWakeLock() {
+            try {
+                if ('wakeLock' in navigator) {
+                    wakeLock = await navigator.wakeLock.request('screen');
+                    
+                    document.addEventListener('visibilitychange', async () => {
+                        if (wakeLock !== null && document.visibilityState === 'visible') {
+                            try {
+                                wakeLock = await navigator.wakeLock.request('screen');
+                            } catch (e) {}
+                        }
+                    });
+                }
+            } catch (err) {}
+        }
+
+        document.body.addEventListener('click', requestWakeLock, { once: true });
+
+        const DB_NAME = 'QuranOfflineDB';
+        const DB_VERSION = 3;
+        let db;
+
+        function initDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(DB_NAME, DB_VERSION);
+                request.onerror = () => reject('Database error');
+                request.onupgradeneeded = (event) => {
+                    db = event.target.result;
+                    if (!db.objectStoreNames.contains('surahs')) {
+                        db.createObjectStore('surahs', { keyPath: 'number' });
+                    }
+                    if (!db.objectStoreNames.contains('tafsir')) {
+                        db.createObjectStore('tafsir', { keyPath: 'surah' });
+                    }
+                };
+                request.onsuccess = (event) => {
+                    db = event.target.result;
+                    resolve();
+                };
+            });
+        }
+
+        function checkOfflineDataStatus() {
+            return new Promise((resolve) => {
+                if (!db) return resolve(false);
+                const transaction = db.transaction(['surahs'], 'readonly');
+                const store = transaction.objectStore('surahs');
+                const countRequest = store.count();
+                countRequest.onsuccess = () => {
+                    if (countRequest.result !== 114) return resolve(false);
+                    const sampleReq = store.get(1);
+                    sampleReq.onsuccess = () => {
+                        const firstAyah = sampleReq.result && sampleReq.result.ayahs && sampleReq.result.ayahs[0];
+                        resolve(Boolean(firstAyah && firstAyah.hizbQuarter));
+                    };
+                    sampleReq.onerror = () => resolve(false);
+                };
+                countRequest.onerror = () => resolve(false);
+            });
+        }
+
+        async function ensureOfflineDataLoaded() {
+            try {
+                const isReady = await checkOfflineDataStatus();
+                if (isReady) return;
+
+                let surahs = window.QURAN_DATA;
+                let tafsir = window.TAFSIR_DATA;
+
+                if (!surahs) {
+                    const res = await fetch('./data/quran.json');
+                    if (res.ok) surahs = await res.json();
+                }
+                if (!tafsir) {
+                    const res = await fetch('./data/tafsir.json');
+                    if (res.ok) tafsir = await res.json();
+                }
+
+                if (surahs && Array.isArray(surahs)) {
+                    const tx = db.transaction(['surahs', 'tafsir'], 'readwrite');
+                    const surahStore = tx.objectStore('surahs');
+                    for (const s of surahs) {
+                        surahStore.put(s);
+                    }
+                    if (tafsir) {
+                        const tafsirStore = tx.objectStore('tafsir');
+                        for (const [surahNum, ayahsList] of Object.entries(tafsir)) {
+                            tafsirStore.put({ surah: parseInt(surahNum), ayahs: ayahsList });
+                        }
+                    }
+                }
+            } catch (e) {
+                console.log('Offline load status:', e);
+            }
+        }
+
+        function getSurahFromDB(number) {
+            return new Promise((resolve) => {
+                if (window.QURAN_DATA) {
+                    const found = window.QURAN_DATA.find(s => s.number === number);
+                    if (found) return resolve(found);
+                }
+                if (!db) return resolve(null);
+                try {
+                    const transaction = db.transaction(['surahs'], 'readonly');
+                    const store = transaction.objectStore('surahs');
+                    const request = store.get(number);
+                    request.onsuccess = () => resolve(request.result);
+                    request.onerror = () => resolve(null);
+                } catch (e) {
+                    resolve(null);
+                }
+            });
+        }
+
+        function getTafsirFromDB(surahNum) {
+            return new Promise((resolve) => {
+                if (window.TAFSIR_DATA && window.TAFSIR_DATA[surahNum.toString()]) {
+                    return resolve(window.TAFSIR_DATA[surahNum.toString()]);
+                }
+                if (!db) return resolve(null);
+                try {
+                    const tx = db.transaction(['tafsir'], 'readonly');
+                    const store = tx.objectStore('tafsir');
+                    const req = store.get(surahNum);
+                    req.onsuccess = () => resolve(req.result ? req.result.ayahs : null);
+                    req.onerror = () => resolve(null);
+                } catch (e) {
+                    resolve(null);
+                }
+            });
+        }
+
+        function switchView(viewName) {
+            currentView = viewName;
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.getElementById(`view-${viewName}`).classList.add('active');
+            
+            document.querySelectorAll('nav button').forEach(el => {
+                el.classList.remove('text-emerald-800');
+                el.classList.add('text-gray-500');
+            });
+            if(viewName === 'home' || viewName === 'dua') {
+                document.getElementById(`tab-${viewName}`).classList.add('text-emerald-800');
+                document.getElementById(`tab-${viewName}`).classList.remove('text-gray-500');
+            }
+
+            const btnBack = document.getElementById('btn-back');
+            const bookmarkBtn = document.getElementById('header-bookmark-btn');
+            const title = document.getElementById('header-title');
+            const metaBar = document.getElementById('reader-meta-bar');
+            
+            if (viewName === 'reader') {
+                btnBack.classList.remove('hidden');
+                bookmarkBtn.classList.remove('hidden');
+                if (metaBar) metaBar.classList.add('is-visible');
+                title.textContent = `سورة ${SURAH_NAMES[currentSurahId - 1]}`;
+            } else if (viewName === 'home') {
+                btnBack.classList.add('hidden');
+                bookmarkBtn.classList.add('hidden');
+                if (metaBar) metaBar.classList.remove('is-visible');
+                title.textContent = "القرآن الكريم";
+            } else if (viewName === 'dua') {
+                btnBack.classList.add('hidden');
+                bookmarkBtn.classList.add('hidden');
+                if (metaBar) metaBar.classList.remove('is-visible');
+                title.textContent = "دعاء الختم";
+            }
+            window.scrollTo(0,0);
+        }
+
+        function goHome() {
+            switchView('home');
+        }
+
+        function renderSurahIndex() {
+            const list = document.getElementById('surah-list');
+            list.innerHTML = '';
+            
+            SURAH_NAMES.forEach((name, index) => {
+                const number = index + 1;
+                const card = document.createElement('div');
+                card.className = "bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex items-center justify-between cursor-pointer active:bg-gray-50 transition-colors";
+                card.onclick = () => openSurah(number);
+                
+                card.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-800 flex items-center justify-center font-bold font-cairo border border-emerald-100">
+                            ${number}
+                        </div>
+                        <span class="font-amiri text-xl font-bold text-gray-800">${name}</span>
+                    </div>
+                    <svg class="w-4 h-4 text-gray-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        async function openSurah(number, targetAyah = null) {
+            currentSurahId = number;
+            let surahData = await getSurahFromDB(number);
+            
+            if (!surahData) {
+                try {
+                    const response = await fetch(`./data/quran.json`);
+                    if (response.ok) {
+                        const allSurahs = await response.json();
+                        surahData = allSurahs.find(s => s.number === number);
+                    }
+                } catch (e) {}
+            }
+
+            if (!surahData) {
+                showToast('تعذر تحميل السورة', 'error');
+                return;
+            }
+
+            currentSurahObj = surahData;
+            activeAyahInView = targetAyah || 1;
+            renderSurahContent(surahData);
+            updateReaderMetaBar(surahData, activeAyahInView);
+            switchView('reader');
+            updateBookmarkIconState();
+
+            if (targetAyah) {
+                setTimeout(() => {
+                    const el = document.getElementById(`ayah-${targetAyah}`);
+                    if (el) {
+                        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        el.style.backgroundColor = '#fef3c7';
+                        setTimeout(() => el.style.backgroundColor = 'transparent', 2000);
+                    }
+                    updateVisibleAyahInReader();
+                }, 300);
+            } else {
+                const readerEl = document.getElementById('view-reader');
+                if (readerEl) readerEl.scrollTop = 0;
+                requestAnimationFrame(() => updateVisibleAyahInReader());
+            }
+        }
+
+        function renderSurahContent(surah) {
+            const container = document.getElementById('quran-content');
+            const bismillahHeader = document.getElementById('bismillah-header');
+            const surahBannerText = document.getElementById('surah-title-banner-text');
+            if (surahBannerText && SURAH_NAMES[surah.number - 1]) {
+                surahBannerText.textContent = `سورة ${SURAH_NAMES[surah.number - 1]}`;
+            }
+            container.innerHTML = '';
+            
+            if (surah.number !== 1 && surah.number !== 9) {
+                bismillahHeader.classList.remove('hidden');
+            } else {
+                bismillahHeader.classList.add('hidden');
+            }
+
+            let html = '';
+            surah.ayahs.forEach(ayah => {
+                let text = ayah.text.trim();
+                
+                // الطريقة القاطعة والمضمونة 100%: فحص واقتطاع البسملة من الآية الأولى يدوياً بحساب الحروف
+                if (surah.number !== 1 && surah.number !== 9 && ayah.numberInSurah === 1) {
+                    const bismillahVariants = [
+                        "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
+                        "بِسْمِ ٱللَّهِ ٱلرَّحْمَنِ ٱلرَّحِيمِ",
+                        "بِسْمِ اللهِ الرَّحْمَنِ الرَّحِيمِ",
+                        "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ"
+                    ];
+                    
+                    let matched = false;
+                    for (const bism of bismillahVariants) {
+                        if (text.startsWith(bism)) {
+                            text = text.substring(bism.length).trim();
+                            matched = true;
+                            break;
+                        }
+                    }
+                    
+                    if (!matched && text.startsWith("بِسْمِ")) {
+                        const index = text.indexOf("الرَّحِيمِ");
+                        if (index !== -1) {
+                            text = text.substring(index + "الرَّحِيمِ".length).trim();
+                        } else {
+                            const indexAlternative = text.indexOf("ٱلرَّحِيمِ");
+                            if (indexAlternative !== -1) {
+                                text = text.substring(indexAlternative + "ٱلرَّحِيمِ".length).trim();
+                            }
+                        }
+                    }
+                }
+
+                html += `<span id="ayah-${ayah.numberInSurah}" data-ayah="${ayah.numberInSurah}" class="ayah-wrapper transition-colors duration-200 rounded px-1 cursor-pointer hover:bg-emerald-50/50" onclick="openTafsirModal(${surah.number}, ${ayah.numberInSurah})" title="اضغط لعرض التفسير ومعاني الكلمات">
+                            ${formatQuranDisplayText(text)} <span class="ayah-end">\u06DD${toArabicNumeral(ayah.numberInSurah)}</span>
+                         </span>`;
+            });
+            
+            container.innerHTML = html;
+            setupIntersectionObserver();
+            
+            document.getElementById('btn-prev-surah').style.visibility = surah.number > 1 ? 'visible' : 'hidden';
+            document.getElementById('btn-next-surah').style.visibility = surah.number < 114 ? 'visible' : 'hidden';
+        }
+
+        function loadNextSurah() {
+            if (currentSurahId < 114) openSurah(currentSurahId + 1);
+        }
+        function loadPrevSurah() {
+            if (currentSurahId > 1) openSurah(currentSurahId - 1);
+        }
+
+        function updateVisibleAyahInReader() {
+            const readerEl = document.getElementById('view-reader');
+            if (!readerEl || currentView !== 'reader' || !currentSurahObj) return;
+            const readerRect = readerEl.getBoundingClientRect();
+            if (readerRect.height === 0) return;
+            const targetY = readerRect.top + Math.min(120, readerRect.height * 0.2);
+            const ayahs = readerEl.querySelectorAll('.ayah-wrapper');
+            for (let i = 0; i < ayahs.length; i++) {
+                const el = ayahs[i];
+                const rect = el.getBoundingClientRect();
+                if (rect.bottom >= targetY) {
+                    const ayahAttr = el.getAttribute('data-ayah');
+                    if (ayahAttr) {
+                        const parsed = parseInt(ayahAttr, 10);
+                        if (parsed !== activeAyahInView) {
+                            activeAyahInView = parsed;
+                        }
+                        updateReaderMetaBar(currentSurahObj, activeAyahInView);
+                    }
+                    break;
+                }
+            }
+        }
+
+        function setupIntersectionObserver() {
+            const readerEl = document.getElementById('view-reader');
+            if (!readerEl) return;
+            if (ayahScrollHandler) {
+                readerEl.removeEventListener('scroll', ayahScrollHandler);
+                ayahScrollHandler = null;
+            }
+            if (ayahScrollRaf) {
+                cancelAnimationFrame(ayahScrollRaf);
+                ayahScrollRaf = 0;
+            }
+
+            ayahScrollHandler = () => {
+                if (ayahScrollRaf) cancelAnimationFrame(ayahScrollRaf);
+                ayahScrollRaf = requestAnimationFrame(updateVisibleAyahInReader);
+            };
+
+            readerEl.addEventListener('scroll', ayahScrollHandler, { passive: true });
+        }
+
+        function saveCurrentBookmark() {
+            const bookmarkData = {
+                surah: currentSurahId,
+                ayah: activeAyahInView
+            };
+            localStorage.setItem('quran_bookmark', JSON.stringify(bookmarkData));
+            updateBookmarkIconState();
+            showToast(`تم حفظ الإشارة: سورة ${SURAH_NAMES[currentSurahId-1]}، آية ${activeAyahInView}`, 'success');
+        }
+
+        function loadBookmark() {
+            const dataStr = localStorage.getItem('quran_bookmark');
+            if (dataStr) {
+                const data = JSON.parse(dataStr);
+                openSurah(data.surah, data.ayah);
+            } else {
+                showToast('لا توجد إشارة مرجعية محفوظة حالياً', 'error');
+            }
+        }
+
+        function updateBookmarkIconState() {
+            const icon = document.getElementById('header-bookmark-icon');
+            if (!icon) return;
+            const dataStr = localStorage.getItem('quran_bookmark');
+            if (dataStr) {
+                const data = JSON.parse(dataStr);
+                if (data.surah === currentSurahId) {
+                    icon.setAttribute('fill', 'currentColor');
+                    return;
+                }
+            }
+            icon.setAttribute('fill', 'none');
+        }
+
+        /* ------------------ إدارة التفسير ومعاني الكلمات ------------------ */
+        let activeTafsirSurah = 1;
+        let activeTafsirAyah = 1;
+        let currentSurahAyahsCount = 7;
+        let currentAyahFullText = '';
+        let currentAyahTafsirRaw = '';
+        let tafsirFontSizeLevel = 0;
+        const tafsirFontSizes = ['1.125rem', '1.3rem', '1.5rem'];
+
+        async function openTafsirModal(surahNum, ayahNum) {
+            activeTafsirSurah = surahNum;
+            activeTafsirAyah = ayahNum;
+
+            const surahData = await getSurahFromDB(surahNum);
+            currentSurahAyahsCount = surahData ? surahData.numberOfAyahs : 286;
+            
+            const ayahObj = getAyahWithMeta(surahData, ayahNum);
+            currentAyahPosition = getQuranPosition(ayahObj);
+            currentAyahFullText = ayahObj ? ayahObj.text.trim() : '';
+
+            if (surahNum !== 1 && surahNum !== 9 && ayahNum === 1) {
+                const bismillahVariants = [
+                    "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
+                    "بِسْمِ ٱللَّهِ ٱلرَّحْمَنِ ٱلرَّحِيمِ",
+                    "بِسْمِ اللهِ الرَّحْمَنِ الرَّحِيمِ",
+                    "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ"
+                ];
+                for (const bism of bismillahVariants) {
+                    if (currentAyahFullText.startsWith(bism)) {
+                        currentAyahFullText = currentAyahFullText.substring(bism.length).trim();
+                        break;
+                    }
+                }
+            }
+
+            let surahTafsirList = await getTafsirFromDB(surahNum);
+            if (!surahTafsirList) {
+                try {
+                    const res = await fetch('./data/tafsir.json');
+                    if (res.ok) {
+                        const allTafsir = await res.json();
+                        surahTafsirList = allTafsir[surahNum.toString()];
+                    }
+                } catch (e) {}
+            }
+
+            currentAyahTafsirRaw = (surahTafsirList && surahTafsirList[ayahNum - 1]) 
+                ? surahTafsirList[ayahNum - 1] 
+                : 'التفسير الميسر غير متوفر حالياً لهذه الآية.';
+
+            const gharibMap = window.GHARIB_DATA && window.GHARIB_DATA[surahNum.toString()];
+            currentAyahGharibRaw = (gharibMap && gharibMap[ayahNum.toString()]) ? gharibMap[ayahNum.toString()].trim() : '';
+
+            renderTafsirModalContent();
+            document.getElementById('tafsir-modal').classList.remove('hidden');
+        }
+
+        let currentAyahGharibRaw = '';
+        let currentAyahPosition = null;
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function formatGharibHtml(text) {
+            const parts = String(text).split(/(﴿[^﴾]+﴾|"[^"]+")/g);
+            return parts.map(part => {
+                if ((part.startsWith('﴿') && part.endsWith('﴾')) || (part.startsWith('"') && part.endsWith('"'))) {
+                    return `<span class="gharib-term">${escapeHtml(part)}</span>`;
+                }
+                return escapeHtml(part);
+            }).join('');
+        }
+
+        function extractWordsAndMeanings(tafsirText) {
+            const words = [];
+            const regex = /\(([^)]+)\)\s*([^(\n.]+)/g;
+            let match;
+            while ((match = regex.exec(tafsirText)) !== null) {
+                const word = match[1].trim();
+                const meaning = match[2].trim();
+                if (word && meaning && meaning.length > 1) {
+                    words.push({ word, meaning });
+                }
+            }
+            return words;
+        }
+
+        function formatTafsirHtml(text) {
+            return text.replace(/\(([^)]+)\)/g, '<span class="font-bold text-emerald-800 bg-emerald-100/60 px-1.5 py-0.5 rounded mx-0.5">($1)</span>');
+        }
+
+        function renderTafsirModalContent() {
+            const posText = currentAyahPosition
+                ? ` • الجزء ${toArabicNumeral(currentAyahPosition.juz)} • الحزب ${toArabicNumeral(currentAyahPosition.hizb)} • ${currentAyahPosition.quarterName}`
+                : '';
+            document.getElementById('tafsir-surah-info').textContent = `سورة ${SURAH_NAMES[activeTafsirSurah - 1]} - الآية ${toArabicNumeral(activeTafsirAyah)}${posText}`;
+            document.getElementById('tafsir-ayah-text').textContent = `﴿ ${formatQuranDisplayText(currentAyahFullText)} ﴾`;
+
+            const wordsListEl = document.getElementById('tafsir-words-list');
+            const wordsSectionEl = document.getElementById('tafsir-words-section');
+            const words = extractWordsAndMeanings(currentAyahTafsirRaw);
+
+            if (words.length > 0) {
+                wordsSectionEl.classList.remove('hidden');
+                wordsListEl.innerHTML = words.map(item => `
+                    <div class="flex items-start gap-2 p-2.5 rounded-lg border text-sm" style="border-color: var(--border-color); background-color: var(--card-bg);">
+                        <span class="font-bold text-amber-700 font-amiri text-base shrink-0">(${escapeHtml(item.word)}):</span>
+                        <span class="leading-normal">${escapeHtml(item.meaning)}</span>
+                    </div>
+                `).join('');
+            } else {
+                wordsSectionEl.classList.add('hidden');
+                wordsListEl.innerHTML = '';
+            }
+
+            const gharibEl = document.getElementById('tafsir-gharib-text');
+            if (gharibEl) {
+                if (currentAyahGharibRaw) {
+                    gharibEl.innerHTML = formatGharibHtml(currentAyahGharibRaw);
+                } else {
+                    gharibEl.textContent = 'لا توجد مفردات غريبة مسجّلة لهذه الآية في كتاب التبيان في تفسير غريب القرآن لابن الهائم.';
+                }
+                gharibEl.style.fontSize = tafsirFontSizes[tafsirFontSizeLevel];
+            }
+
+            const contentEl = document.getElementById('tafsir-content-text');
+            contentEl.innerHTML = formatTafsirHtml(currentAyahTafsirRaw);
+            contentEl.style.fontSize = tafsirFontSizes[tafsirFontSizeLevel];
+
+            const btnPrev = document.getElementById('btn-tafsir-prev');
+            const btnNext = document.getElementById('btn-tafsir-next');
+            btnPrev.disabled = activeTafsirAyah <= 1;
+            btnNext.disabled = activeTafsirAyah >= currentSurahAyahsCount;
+        }
+
+        function closeTafsirModal() {
+            document.getElementById('tafsir-modal').classList.add('hidden');
+        }
+
+        function navigateTafsir(delta) {
+            const nextAyah = activeTafsirAyah + delta;
+            if (nextAyah >= 1 && nextAyah <= currentSurahAyahsCount) {
+                openTafsirModal(activeTafsirSurah, nextAyah);
+            }
+        }
+
+        function changeTafsirFontSize() {
+            tafsirFontSizeLevel = (tafsirFontSizeLevel + 1) % tafsirFontSizes.length;
+            document.getElementById('tafsir-content-text').style.fontSize = tafsirFontSizes[tafsirFontSizeLevel];
+            const gharibEl = document.getElementById('tafsir-gharib-text');
+            if (gharibEl) gharibEl.style.fontSize = tafsirFontSizes[tafsirFontSizeLevel];
+        }
+
+        async function copyTafsirText() {
+            const gharibBlock = currentAyahGharibRaw
+                ? `\n\nمفردات الآية (التبيان في تفسير غريب القرآن - ابن الهائم):\n${currentAyahGharibRaw}`
+                : '';
+            const copyText = `﴿${currentAyahFullText}﴾\n[سورة ${SURAH_NAMES[activeTafsirSurah-1]}، آية ${activeTafsirAyah}]${gharibBlock}\n\nالتفسير الميسر:\n${currentAyahTafsirRaw}`;
+            try {
+                await navigator.clipboard.writeText(copyText);
+                const btnText = document.getElementById('copy-tafsir-text');
+                const btnIcon = document.getElementById('copy-tafsir-icon');
+                btnText.textContent = 'تم النسخ!';
+                if (btnIcon) btnIcon.innerHTML = SVG_CHECK;
+                setTimeout(() => {
+                    btnText.textContent = 'نسخ التفسير';
+                    if (btnIcon) btnIcon.innerHTML = SVG_COPY;
+                }, 2000);
+            } catch (e) {
+                showToast('تعذر نسخ التفسير', 'error');
+            }
+        }
+
+        // PWA Installation handling
+        let deferredPrompt = null;
+        let isAppInstalled = false;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            const directBox = document.getElementById('direct-install-box');
+            if (directBox) directBox.classList.remove('hidden');
+        });
+
+        window.addEventListener('appinstalled', () => {
+            isAppInstalled = true;
+            deferredPrompt = null;
+            updateInstalledUI();
+            showToast('تم تثبيت التطبيق بنجاح!', 'success');
+        });
+
+        function checkStandaloneMode() {
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
+                                 window.navigator.standalone === true;
+            if (isStandalone) {
+                isAppInstalled = true;
+                updateInstalledUI();
+            }
+        }
+
+        function updateInstalledUI() {
+            const badge = document.getElementById('pwa-installed-badge');
+            if (badge) badge.classList.remove('hidden');
+            const cardBtn = document.getElementById('pwa-card-btn-text');
+            if (cardBtn) cardBtn.textContent = 'التطبيق مثبت ✓';
+            const navBtn = document.getElementById('btn-install-text');
+            if (navBtn) navBtn.textContent = 'التطبيق مثبت';
+        }
+
+        async function handleInstallClick() {
+            if (isAppInstalled) {
+                showToast('التطبيق مثبت بالفعل على جهازك ويعمل بدون إنترنت', 'success');
+                return;
+            }
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    showToast('جاري تثبيت التطبيق...', 'success');
+                    deferredPrompt = null;
+                    return;
+                }
+            }
+            showInstallModal();
+        }
+
+        function showInstallModal() {
+            const modal = document.getElementById('install-modal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeInstallModal() {
+            const modal = document.getElementById('install-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        async function triggerDirectInstall() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    closeInstallModal();
+                    showToast('تم تثبيت التطبيق بنجاح!', 'success');
+                    deferredPrompt = null;
+                }
+            } else {
+                showToast('يرجى اتباع الخطوات الموضحة لتثبيت التطبيق', 'info');
+            }
+        }
+
+        async function copyAppUrl() {
+            try {
+                await navigator.clipboard.writeText(window.location.href);
+                const btn = document.getElementById('copy-url-btn-text');
+                if (btn) btn.textContent = 'تم النسخ!';
+                showToast('تم نسخ الرابط بنجاح!', 'success');
+                setTimeout(() => {
+                    if (btn) btn.textContent = 'نسخ رابط التطبيق';
+                }, 2500);
+            } catch (e) {
+                showToast('تعذر نسخ الرابط', 'error');
+            }
+        }
+
+        window.onload = async () => {
+            checkSavedTheme();
+            checkStandaloneMode();
+            renderSurahIndex();
+            try {
+                await initDB();
+                await ensureOfflineDataLoaded();
+            } catch (e) {
+                console.error("Storage error", e);
+            }
+        };
+    </script>
+</body>
+</html>
