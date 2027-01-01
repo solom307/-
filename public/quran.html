@@ -14,8 +14,8 @@
     
     <style>
         @font-face {
-            font-family: 'Amiri Quran';
-            src: url('./fonts/AmiriQuran-Regular.ttf') format('truetype');
+            font-family: 'Scheherazade New';
+            src: url('./fonts/ScheherazadeNew-Regular.woff2') format('woff2');
             font-weight: 400;
             font-style: normal;
             font-display: swap;
@@ -56,20 +56,20 @@
         .bg-emerald-50 { background-color: rgba(20, 83, 45, 0.15) !important; color: var(--primary) !important; }
         
         .font-quran {
-            font-family: 'Amiri Quran', 'Amiri', serif;
+            font-family: 'Scheherazade New', 'Amiri', serif;
             font-weight: 400;
-            font-feature-settings: "kern" 1, "liga" 1, "rlig" 1, "mark" 1, "mkmk" 1;
+            font-feature-settings: "kern" 1, "liga" 1, "rlig" 1, "mark" 1, "mkmk" 1, "cv60" 1;
             text-rendering: optimizeLegibility;
         }
 
         .quran-text {
-            font-family: 'Amiri Quran', 'Amiri', serif;
+            font-family: 'Scheherazade New', 'Amiri', serif;
             font-weight: 400;
-            font-size: 1.7rem;
-            line-height: 2.35;
+            font-size: 2rem;
+            line-height: 2.25;
             text-align: justify;
             text-justify: inter-word;
-            font-feature-settings: "kern" 1, "liga" 1, "rlig" 1, "mark" 1, "mkmk" 1;
+            font-feature-settings: "kern" 1, "liga" 1, "rlig" 1, "mark" 1, "mkmk" 1, "cv60" 1;
             text-rendering: optimizeLegibility;
         }
 
@@ -87,8 +87,32 @@
             background-color: rgba(167, 243, 208, 0.12);
         }
 
+        .ayah-highlight {
+            background-color: #fef3c7 !important;
+            border-radius: 6px;
+        }
+
+        body.dark-mode .ayah-highlight {
+            background-color: rgba(251, 191, 36, 0.24) !important;
+        }
+
+        .waqf-mark {
+            display: inline-block;
+            font-family: 'Amiri', serif;
+            font-weight: 700;
+            font-size: 0.46em;
+            line-height: 1;
+            color: var(--accent);
+            vertical-align: 0.72em;
+            margin: 0 0.22em;
+            padding: 0 0.08em;
+            white-space: nowrap;
+            unicode-bidi: isolate;
+            user-select: none;
+        }
+
         .ayah-end {
-            font-family: 'Amiri Quran', 'Amiri', serif;
+            font-family: 'Scheherazade New', 'Amiri', serif;
             font-weight: 400;
             color: var(--accent);
             font-size: 1.05em;
@@ -101,57 +125,22 @@
         }
 
         .reader-meta-bar {
-            display: none;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-around;
-            gap: 0.25rem 0.625rem;
-            position: relative;
-            z-index: 15;
-            flex-shrink: 0;
-            min-height: 40px;
-            padding: 0.5rem 0.75rem;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            margin: 0 -1rem 1.25rem;
+            padding: 0.55rem 0.75rem;
             background-color: var(--card-bg);
-            border-bottom: 1.5px solid var(--border-color);
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
             color: var(--primary);
-            font-weight: 700;
-            font-size: 0.8rem;
-        }
-
-        .reader-meta-bar.is-visible {
-            display: flex;
         }
 
         .reader-meta-sep {
             width: 1px;
-            height: 1.1rem;
+            height: 1rem;
             background-color: var(--border-color);
             flex-shrink: 0;
-        }
-
-        .surah-title-banner {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.75rem;
-            margin: 0 auto 1.25rem;
-            padding: 0.6rem 1.25rem;
-            max-width: 24rem;
-            background-color: var(--card-bg);
-            border: 1.5px solid var(--border-color);
-            border-radius: 0.875rem;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
-            color: var(--primary);
-        }
-
-        .surah-title-ornament {
-            width: 0.45rem;
-            height: 0.45rem;
-            transform: rotate(45deg);
-            background-color: var(--accent);
-            flex-shrink: 0;
-            opacity: 0.85;
         }
 
         .view-section {
@@ -225,6 +214,10 @@
             margin-right: 0.25rem;
         }
 
+        .index-search-clear:hover {
+            color: var(--text-color);
+        }
+
         #view-dua {
             padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px));
         }
@@ -290,7 +283,7 @@
 </head>
 <body class="flex flex-col h-screen h-[100dvh]">
 
-    <header class="bg-emerald-900 text-amber-50 px-3 py-3 sm:p-4 shadow-md flex flex-wrap justify-between items-center gap-2 z-20 relative shrink-0">
+    <header class="bg-emerald-900 text-amber-50 px-3 py-3 sm:p-4 shadow-md flex flex-wrap justify-between items-center gap-2 z-20 sticky top-0 shrink-0">
         <div class="flex items-center gap-2 sm:gap-3 min-w-0">
             <button id="btn-back" class="hidden text-lg sm:text-xl p-1.5 sm:p-2 active:scale-95 transition-transform shrink-0" onclick="goHome()" aria-label="العودة">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
@@ -314,17 +307,7 @@
         </div>
     </header>
 
-    <div id="reader-meta-bar" class="reader-meta-bar flex-wrap items-center justify-around gap-x-2.5 gap-y-1 text-xs sm:text-sm font-cairo font-bold" aria-label="موضع القراءة الحالي">
-        <span class="whitespace-nowrap">سورة <span id="meta-surah" style="color: var(--accent);">الفاتحة</span></span>
-        <span class="reader-meta-sep" aria-hidden="true"></span>
-        <span class="whitespace-nowrap">الجزء <span id="meta-juz" style="color: var(--accent);">١</span></span>
-        <span class="reader-meta-sep" aria-hidden="true"></span>
-        <span class="whitespace-nowrap">الحزب <span id="meta-hizb" style="color: var(--accent);">١</span></span>
-        <span class="reader-meta-sep" aria-hidden="true"></span>
-        <span id="meta-quarter" class="whitespace-nowrap">الربع الأول</span>
-    </div>
-
-    <main class="flex-1 min-h-0 relative overflow-hidden bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDQwIDQwIj48cGF0aCBkPSJNMjAgMjBjNS41MjMgMCAxMC00LjQ3NyAxMC0xMHMtNC40NzctMTAtMTAtMTAtMTAtIGNwLTUuNTIzIDAtMTAtNC40NzctMTAtMTBzNC40NzctMQAxMC0xMCAxMCA0LjQ3NyAxMCAxMHYxMGgtMjB2LTEwaDIweiIgnZmlsbD0iIzE0NTMyZCIgZmlsbC1vcGFjaXR5PSIwLjAyIi8+PC9zdmc+')]">
+    <main class="flex-1 relative overflow-hidden bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDQwIDQwIj48cGF0aCBkPSJNMjAgMjBjNS41MjMgMCAxMC00LjQ3NyAxMC0xMHMtNC40NzctMTAtMTAtMTAtMTAtIGNwLTUuNTIzIDAtMTAtNC40NzctMTAtMTBzNC40NzctMQAxMC0xMCAxMCA0LjQ3NyAxMCAxMHYxMGgtMjB2LTEwaDIweiIgnZmlsbD0iIzE0NTMyZCIgZmlsbC1vcGFjaXR5PSIwLjAyIi8+PC9zdmc+')]">
         
         <section id="view-home" class="view-section active p-4 pb-28">
             <!-- خانة تثبيت التطبيق -->
@@ -363,28 +346,53 @@
                 </div>
             </div>
 
-            <h2 class="text-emerald-800 font-bold text-lg mb-3 flex items-center gap-2">
-                <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> فهرس السور
-            </h2>
-            <div class="index-search-wrapper mb-4">
-                <svg class="w-4 h-4 index-search-icon shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                <input id="index-search-input" type="search" placeholder="ابحث عن سورة أو آية أو كلمة... (مثال: الحي القيوم أو 2:255)" aria-label="ابحث عن سورة أو آية" class="index-search-input" oninput="handleIndexSearch(this.value)">
-                <button id="index-search-clear" type="button" onclick="clearIndexSearch()" aria-label="مسح البحث" class="index-search-clear shrink-0 hidden cursor-pointer">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-                </button>
+            <div class="mb-5">
+                <label for="index-search-input" class="text-emerald-800 font-bold text-sm mb-2 flex items-center gap-2">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg> البحث عن آية أو سورة
+                </label>
+                <div class="index-search-wrapper">
+                    <svg class="w-4 h-4 index-search-icon shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input
+                        id="index-search-input"
+                        type="search"
+                        placeholder="مثال: الحي القيوم أو 2:255"
+                        class="index-search-input"
+                        autocomplete="off"
+                        dir="rtl"
+                        oninput="handleIndexSearch(this.value)"
+                    />
+                    <button
+                        id="index-search-clear"
+                        type="button"
+                        class="index-search-clear hidden"
+                        onclick="clearIndexSearch()"
+                        aria-label="مسح البحث"
+                    >
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                    </button>
+                </div>
             </div>
-            <div id="search-results" class="hidden space-y-5"></div>
-            <div id="surah-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+
+            <div id="index-search-results" class="hidden space-y-5"></div>
+
+            <div id="surah-index-section">
+                <h2 class="text-emerald-800 font-bold text-lg mb-3 flex items-center gap-2">
+                    <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> فهرس السور
+                </h2>
+                <div id="surah-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                </div>
             </div>
         </section>
 
-        <section id="view-reader" class="view-section px-4 pt-5 pb-24">
-            <div id="surah-title-banner" class="surah-title-banner">
-                <span class="surah-title-ornament" aria-hidden="true"></span>
-                <h2 id="surah-title-banner-text" class="font-amiri font-bold text-2xl sm:text-3xl leading-snug">سورة الفاتحة</h2>
-                <span class="surah-title-ornament" aria-hidden="true"></span>
+        <section id="view-reader" class="view-section px-4 pt-0 pb-24">
+            <div id="reader-meta-bar" class="reader-meta-bar flex items-center justify-around gap-2 text-xs sm:text-sm font-cairo font-bold" aria-label="موضع القراءة الحالي">
+                <span class="whitespace-nowrap">الجزء <span id="meta-juz" style="color: var(--accent);">١</span></span>
+                <span class="reader-meta-sep" aria-hidden="true"></span>
+                <span class="whitespace-nowrap">الحزب <span id="meta-hizb" style="color: var(--accent);">١</span></span>
+                <span class="reader-meta-sep" aria-hidden="true"></span>
+                <span id="meta-quarter" class="whitespace-nowrap">الربع الأول</span>
             </div>
-            <div id="bismillah-header" class="hidden text-center mb-8 mt-1">
+            <div id="bismillah-header" class="hidden text-center mb-8 mt-2">
                 <h2 class="font-quran font-normal text-3xl leading-relaxed text-emerald-900 bg-emerald-50 py-3 rounded-xl border border-emerald-100 shadow-sm inline-block px-10">
                     بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
                 </h2>
@@ -465,7 +473,7 @@
                 <!-- نص الآية الكريمة -->
                 <div class="p-4 rounded-xl border text-center" style="background-color: rgba(217, 119, 6, 0.08); border-color: rgba(217, 119, 6, 0.25);">
                     <span class="text-xs font-bold text-amber-700 block mb-1">الآية الكريمة</span>
-                    <p id="tafsir-ayah-text" class="font-quran font-normal text-xl sm:text-2xl leading-[2.3]"></p>
+                    <p id="tafsir-ayah-text" class="font-quran font-normal text-2xl sm:text-[1.7rem] leading-[2.2]"></p>
                 </div>
 
                 <!-- قسم معاني الكلمات والمفردات -->
@@ -674,267 +682,9 @@
         let currentSurahId = null;
         let currentSurahObj = null;
         let activeAyahInView = 1;
-        let ayahScrollHandler = null;
-        let ayahScrollRaf = 0;
+        let ayahObserver = null;
         let wakeLock = null;
         
-        const formatQuranDisplayText = (text) =>
-            text
-                .replace(/\u0653/g, '\u06E4')
-                .replace(/\u06E5\u06E4\u0640\u0654\u064F/g, '\u0648\u06E4\u0621\u064F')
-                .replace(/\u06E6(?=\u0650?[\u0621-\u064A])/g, '\u0640\u06E7')
-                .replace(/([\u064B\u064C\u064D])[\u06E2\u06ED](?![\u0627\u0649\u0670\u06E4\u0653\s\u06D6-\u06DE\u06DF-\u06E1\u06E3\u06E9-\u06EC]*\u0628)/g, '$1');
-
-        const BISMILLAH_VARIANTS = [
-            "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
-            "بِسْمِ ٱللَّهِ ٱلرَّحْمَنِ ٱلرَّحِيمِ",
-            "بِسْمِ اللهِ الرَّحْمَنِ الرَّحِيمِ",
-            "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ"
-        ];
-
-        function stripLeadingBismillah(surahNumber, ayahNumber, text) {
-            let clean = (text || '').trim();
-            if (surahNumber !== 1 && surahNumber !== 9 && ayahNumber === 1) {
-                for (const variant of BISMILLAH_VARIANTS) {
-                    if (clean.startsWith(variant)) {
-                        clean = clean.slice(variant.length).trim();
-                        break;
-                    }
-                }
-                const normalizedPrefix = clean.replace(/[\u064B-\u065F\u0670]/g, '');
-                if (normalizedPrefix.startsWith('بسم ٱلله') || normalizedPrefix.startsWith('بسم الله')) {
-                    const words = clean.split(/\s+/);
-                    if (words.length >= 4) clean = words.slice(4).join(' ').trim();
-                }
-            }
-            return clean;
-        }
-
-        function normalizeArabicForSearch(text) {
-            const arabicDigits = '٠١٢٣٤٥٦٧٨٩';
-            return (text || '')
-                .replace(/[٠-٩]/g, d => String(arabicDigits.indexOf(d)))
-                .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E8\u06EA-\u06ED\u0640]/g, '')
-                .replace(/[أإآٱ]/g, 'ا')
-                .replace(/ى/g, 'ي')
-                .replace(/ة/g, 'ه')
-                .replace(/ؤ/g, 'و')
-                .replace(/ئ/g, 'ي')
-                .replace(/\s+/g, ' ')
-                .trim();
-        }
-
-        let normalizedAyahIndex = null;
-        let currentSearchQuery = '';
-        let visibleAyahResults = 50;
-        let lastSearchAyahs = [];
-
-        function getNormalizedAyahIndex() {
-            if (normalizedAyahIndex) return normalizedAyahIndex;
-            const surahs = window.QURAN_DATA;
-            if (!Array.isArray(surahs) || !surahs.length) return [];
-            const items = [];
-            surahs.forEach(surah => {
-                const surahName = SURAH_NAMES[surah.number - 1] || surah.name;
-                (surah.ayahs || []).forEach(ayah => {
-                    const cleanText = stripLeadingBismillah(surah.number, ayah.numberInSurah, ayah.text);
-                    items.push({
-                        surahNumber: surah.number,
-                        surahName,
-                        ayahNumber: ayah.numberInSurah,
-                        text: cleanText,
-                        normalized: normalizeArabicForSearch(cleanText),
-                        juz: ayah.juz,
-                        hizbQuarter: ayah.hizbQuarter
-                    });
-                });
-            });
-            normalizedAyahIndex = items;
-            return items;
-        }
-
-        function createSurahCardEl(number, name) {
-            const card = document.createElement('div');
-            card.className = "bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex items-center justify-between cursor-pointer active:bg-gray-50 transition-colors";
-            card.onclick = () => openSurah(number);
-
-            const left = document.createElement('div');
-            left.className = "flex items-center gap-4";
-            const badge = document.createElement('div');
-            badge.className = "w-10 h-10 rounded-full bg-emerald-50 text-emerald-800 flex items-center justify-center font-bold font-cairo border border-emerald-100";
-            badge.textContent = String(number);
-            const nameSpan = document.createElement('span');
-            nameSpan.className = "font-amiri text-xl font-bold text-gray-800";
-            nameSpan.textContent = name;
-            left.appendChild(badge);
-            left.appendChild(nameSpan);
-
-            card.appendChild(left);
-            card.insertAdjacentHTML('beforeend', '<svg class="w-4 h-4 text-gray-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>');
-            return card;
-        }
-
-        function renderSearchResults() {
-            const resultsEl = document.getElementById('search-results');
-            const listEl = document.getElementById('surah-list');
-            const clearBtn = document.getElementById('index-search-clear');
-            const raw = (currentSearchQuery || '').trim();
-
-            if (!raw) {
-                if (clearBtn) clearBtn.classList.add('hidden');
-                if (resultsEl) {
-                    resultsEl.classList.add('hidden');
-                    resultsEl.innerHTML = '';
-                }
-                if (listEl) listEl.classList.remove('hidden');
-                return;
-            }
-
-            if (clearBtn) clearBtn.classList.remove('hidden');
-            if (listEl) listEl.classList.add('hidden');
-            if (!resultsEl) return;
-            resultsEl.classList.remove('hidden');
-            resultsEl.innerHTML = '';
-
-            const normalized = normalizeArabicForSearch(raw);
-            const cleanedRef = normalized.replace(/^(سوره|سورة)\s+/, '');
-            const allSurahs = SURAH_NAMES.map((name, idx) => ({
-                number: idx + 1,
-                name,
-                normalized: normalizeArabicForSearch(name)
-            }));
-            const ayahIndex = getNormalizedAyahIndex();
-
-            let directMatch = null;
-            const numRef = cleanedRef.match(/^(\d{1,3})\s*[:\-،,/\s]\s*(\d{1,3})$/);
-            if (numRef) {
-                const sNum = parseInt(numRef[1], 10);
-                const aNum = parseInt(numRef[2], 10);
-                directMatch = ayahIndex.find(item => item.surahNumber === sNum && item.ayahNumber === aNum) || null;
-            } else {
-                const nameRef = cleanedRef.match(/^(.+?)\s*[:\-،,/]?\s*(?:ايه\s*)?(\d{1,3})$/);
-                if (nameRef) {
-                    const sQuery = nameRef[1].trim();
-                    const aNum = parseInt(nameRef[2], 10);
-                    const targetSurah = allSurahs.find(s => s.normalized === sQuery || s.normalized.includes(sQuery));
-                    if (targetSurah) {
-                        directMatch = ayahIndex.find(item => item.surahNumber === targetSurah.number && item.ayahNumber === aNum) || null;
-                    }
-                }
-            }
-
-            const matchingSurahs = allSurahs.filter(s => s.normalized.includes(cleanedRef) || String(s.number) === cleanedRef);
-            let matchingAyahs = [];
-            if (normalized.length >= 2 || directMatch) {
-                const matches = normalized.length >= 2 ? ayahIndex.filter(item => item.normalized.includes(normalized)) : [];
-                if (directMatch) {
-                    matchingAyahs = [
-                        directMatch,
-                        ...matches.filter(m => !(m.surahNumber === directMatch.surahNumber && m.ayahNumber === directMatch.ayahNumber))
-                    ];
-                } else {
-                    matchingAyahs = matches;
-                }
-            }
-            lastSearchAyahs = matchingAyahs;
-
-            if (matchingSurahs.length > 0) {
-                const sWrap = document.createElement('div');
-                const sHead = document.createElement('h3');
-                sHead.className = "text-sm font-bold text-emerald-800 mb-2.5";
-                sHead.textContent = `السور المطابقة (${toArabicNumeral(matchingSurahs.length)})`;
-                sWrap.appendChild(sHead);
-
-                const sGrid = document.createElement('div');
-                sGrid.className = "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3";
-                matchingSurahs.forEach(s => sGrid.appendChild(createSurahCardEl(s.number, s.name)));
-                sWrap.appendChild(sGrid);
-                resultsEl.appendChild(sWrap);
-            }
-
-            const aWrap = document.createElement('div');
-            const aHead = document.createElement('h3');
-            aHead.className = "text-sm font-bold text-emerald-800 mb-2.5";
-            aHead.textContent = `الآيات المطابقة (${toArabicNumeral(matchingAyahs.length)})`;
-            aWrap.appendChild(aHead);
-
-            if (matchingAyahs.length === 0) {
-                const emptyBox = document.createElement('div');
-                emptyBox.className = "bg-white rounded-xl border border-gray-100 p-5 text-center text-sm text-gray-500";
-                emptyBox.textContent = matchingSurahs.length > 0
-                    ? 'لا توجد آيات مطابقة لهذا النص.'
-                    : 'لا توجد نتائج مطابقة. جرّب كلمة أخرى أو رقم سورة وآية مثل 2:255.';
-                aWrap.appendChild(emptyBox);
-            } else {
-                const aList = document.createElement('div');
-                aList.className = "space-y-2.5";
-                matchingAyahs.slice(0, visibleAyahResults).forEach(item => {
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.className = "w-full text-right bg-white p-4 rounded-xl shadow-sm border border-gray-100 hover:border-emerald-300 transition-colors cursor-pointer";
-                    btn.onclick = () => openSurah(item.surahNumber, item.ayahNumber);
-
-                    const meta = document.createElement('div');
-                    meta.className = "flex flex-wrap items-center justify-between gap-2 mb-2 text-xs font-bold";
-                    const metaLeft = document.createElement('span');
-                    metaLeft.className = "text-emerald-800";
-                    metaLeft.textContent = `سورة ${item.surahName} • آية ${toArabicNumeral(item.ayahNumber)}`;
-                    meta.appendChild(metaLeft);
-
-                    const pos = getQuranPosition(item);
-                    if (pos) {
-                        const metaRight = document.createElement('span');
-                        metaRight.className = "text-gray-500 font-normal";
-                        metaRight.textContent = `الجزء ${toArabicNumeral(pos.juz)} • الحزب ${toArabicNumeral(pos.hizb)}`;
-                        meta.appendChild(metaRight);
-                    }
-
-                    const textP = document.createElement('p');
-                    textP.className = "font-quran text-xl leading-loose text-gray-800";
-                    textP.textContent = formatQuranDisplayText(item.text) + ' ';
-                    const endSpan = document.createElement('span');
-                    endSpan.className = "ayah-end";
-                    endSpan.textContent = `\u06DD${toArabicNumeral(item.ayahNumber)}`;
-                    textP.appendChild(endSpan);
-
-                    btn.appendChild(meta);
-                    btn.appendChild(textP);
-                    aList.appendChild(btn);
-                });
-
-                if (matchingAyahs.length > visibleAyahResults) {
-                    const moreBtn = document.createElement('button');
-                    moreBtn.type = 'button';
-                    moreBtn.className = "w-full py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold text-sm cursor-pointer active:scale-[0.99] transition-transform";
-                    moreBtn.textContent = `عرض المزيد (${toArabicNumeral(matchingAyahs.length - visibleAyahResults)} آية متبقية)`;
-                    moreBtn.onclick = () => {
-                        visibleAyahResults += 50;
-                        renderSearchResults();
-                    };
-                    aList.appendChild(moreBtn);
-                }
-
-                aWrap.appendChild(aList);
-            }
-
-            resultsEl.appendChild(aWrap);
-        }
-
-        function handleIndexSearch(val) {
-            currentSearchQuery = val;
-            visibleAyahResults = 50;
-            renderSearchResults();
-        }
-
-        function clearIndexSearch() {
-            const input = document.getElementById('index-search-input');
-            if (input) input.value = '';
-            currentSearchQuery = '';
-            visibleAyahResults = 50;
-            renderSearchResults();
-            if (input) input.focus();
-        }
-
         const toArabicNumeral = (num) => {
             const arabicNumbers = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
             return num.toString().split('').map(c => arabicNumbers[c]).join('');
@@ -968,10 +718,6 @@
         }
 
         function updateReaderMetaBar(surahData, ayahNum) {
-            const surahEl = document.getElementById('meta-surah');
-            if (surahEl && surahData && SURAH_NAMES[surahData.number - 1]) {
-                surahEl.textContent = SURAH_NAMES[surahData.number - 1];
-            }
             const ayah = getAyahWithMeta(surahData, ayahNum);
             const pos = getQuranPosition(ayah);
             if (!pos) return;
@@ -1018,7 +764,7 @@
         document.body.addEventListener('click', requestWakeLock, { once: true });
 
         const DB_NAME = 'QuranOfflineDB';
-        const DB_VERSION = 3;
+        const DB_VERSION = 2;
         let db;
 
         function initDB() {
@@ -1047,15 +793,7 @@
                 const transaction = db.transaction(['surahs'], 'readonly');
                 const store = transaction.objectStore('surahs');
                 const countRequest = store.count();
-                countRequest.onsuccess = () => {
-                    if (countRequest.result !== 114) return resolve(false);
-                    const sampleReq = store.get(1);
-                    sampleReq.onsuccess = () => {
-                        const firstAyah = sampleReq.result && sampleReq.result.ayahs && sampleReq.result.ayahs[0];
-                        resolve(Boolean(firstAyah && firstAyah.hizbQuarter));
-                    };
-                    sampleReq.onerror = () => resolve(false);
-                };
+                countRequest.onsuccess = () => resolve(countRequest.result === 114);
                 countRequest.onerror = () => resolve(false);
             });
         }
@@ -1149,22 +887,18 @@
             const btnBack = document.getElementById('btn-back');
             const bookmarkBtn = document.getElementById('header-bookmark-btn');
             const title = document.getElementById('header-title');
-            const metaBar = document.getElementById('reader-meta-bar');
             
             if (viewName === 'reader') {
                 btnBack.classList.remove('hidden');
                 bookmarkBtn.classList.remove('hidden');
-                if (metaBar) metaBar.classList.add('is-visible');
-                title.textContent = `سورة ${SURAH_NAMES[currentSurahId - 1]}`;
+                title.textContent = SURAH_NAMES[currentSurahId - 1];
             } else if (viewName === 'home') {
                 btnBack.classList.add('hidden');
                 bookmarkBtn.classList.add('hidden');
-                if (metaBar) metaBar.classList.remove('is-visible');
                 title.textContent = "القرآن الكريم";
             } else if (viewName === 'dua') {
                 btnBack.classList.add('hidden');
                 bookmarkBtn.classList.add('hidden');
-                if (metaBar) metaBar.classList.remove('is-visible');
                 title.textContent = "دعاء الختم";
             }
             window.scrollTo(0,0);
@@ -1172,6 +906,248 @@
 
         function goHome() {
             switchView('home');
+        }
+
+        const WAQF_LABELS = {
+            '\u06D6': 'صلى',
+            '\u06D7': 'قلى',
+            '\u06D8': 'م',
+            '\u06D9': 'لا',
+            '\u06DA': 'ج',
+            '\u06DB': '∴'
+        };
+
+        const formatQuranDisplayText = (text) =>
+            text
+                .replace(/^\uFEFF/, '')
+                .replace(/\u06E5[\u0653\u06E4]\u0640\u0654\u064F/g, '\u0648\u0653\u0621\u064F')
+                .replace(/\u0644\u0652\u0621\u064E\u0627/g, '\u0644\u0652\u0622')
+                .replace(/\u06E6(?=\u0650?[\u0621-\u064A])/g, '\u0640\u06E7')
+                .replace(/([\u064B\u064C\u064D])[\u06E2\u06ED](?![\u0627\u0649\u0670\u06E4\u0653\s\u06D6-\u06DE\u06DF-\u06E1\u06E3\u06E9-\u06EC]*\u0628)/g, '$1');
+
+        function renderQuranTextWithWaqfHtml(text) {
+            const formatted = formatQuranDisplayText(text);
+            const parts = formatted.split(/\s*([\u06D6-\u06DB])\s*/g);
+            return parts.map(part => {
+                const label = WAQF_LABELS[part];
+                if (label) {
+                    return `<span class="waqf-mark" aria-label="علامة وقف ${label}">${label}</span>`;
+                }
+                return escapeHtml(part);
+            }).join('');
+        }
+
+        const BISMILLAH_VARIANTS = [
+            "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
+            "بِسْمِ ٱللَّهِ ٱلرَّحْمَنِ ٱلرَّحِيمِ",
+            "بِسْمِ اللهِ الرَّحْمَنِ الرَّحِيمِ",
+            "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ"
+        ];
+
+        function stripLeadingBismillah(surahNumber, ayahNumber, text) {
+            let clean = text.replace(/^\uFEFF/, '').trim();
+            if (surahNumber !== 1 && surahNumber !== 9 && ayahNumber === 1) {
+                for (const bism of BISMILLAH_VARIANTS) {
+                    if (clean.startsWith(bism)) {
+                        clean = clean.substring(bism.length).trim();
+                        break;
+                    }
+                }
+                const normalizedPrefix = clean.replace(/[\u064B-\u065F\u0670]/g, '');
+                if (normalizedPrefix.startsWith('بسم ٱلله') || normalizedPrefix.startsWith('بسم الله')) {
+                    const words = clean.split(/\s+/);
+                    if (words.length >= 4) clean = words.slice(4).join(' ').trim();
+                }
+            }
+            return clean;
+        }
+
+        function normalizeArabicForSearch(text) {
+            const arabicDigits = '٠١٢٣٤٥٦٧٨٩';
+            return text
+                .replace(/^\uFEFF/, '')
+                .replace(/[٠-٩]/g, d => String(arabicDigits.indexOf(d)))
+                .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E8\u06EA-\u06ED\u0640]/g, '')
+                .replace(/[أإآٱ]/g, 'ا')
+                .replace(/ى/g, 'ي')
+                .replace(/ة/g, 'ه')
+                .replace(/ؤ/g, 'و')
+                .replace(/ئ/g, 'ي')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        const NORMALIZED_SURAH_NAMES = SURAH_NAMES.map(name => normalizeArabicForSearch(name));
+        let ayahSearchIndexCache = null;
+        let currentSearchQuery = '';
+        let currentSearchLimit = 30;
+        let lastSearchAyahMatches = [];
+        let lastSearchSurahMatches = [];
+
+        async function ensureAyahSearchIndex() {
+            if (ayahSearchIndexCache) return ayahSearchIndexCache;
+            let allSurahs = window.QURAN_DATA;
+            if (!allSurahs && db) {
+                allSurahs = await new Promise((resolve) => {
+                    try {
+                        const tx = db.transaction(['surahs'], 'readonly');
+                        const req = tx.objectStore('surahs').getAll();
+                        req.onsuccess = () => resolve(req.result && req.result.length ? req.result.sort((a, b) => a.number - b.number) : null);
+                        req.onerror = () => resolve(null);
+                    } catch (e) { resolve(null); }
+                });
+            }
+            if (!allSurahs) {
+                try {
+                    const res = await fetch('./data/quran.json');
+                    if (res.ok) allSurahs = await res.json();
+                } catch (e) {}
+            }
+            if (!allSurahs || !Array.isArray(allSurahs)) return [];
+            ayahSearchIndexCache = [];
+            for (const surah of allSurahs) {
+                for (const ayah of surah.ayahs) {
+                    const cleanText = stripLeadingBismillah(surah.number, ayah.numberInSurah, ayah.text);
+                    ayahSearchIndexCache.push({
+                        surahNumber: surah.number,
+                        surahName: SURAH_NAMES[surah.number - 1] || surah.name,
+                        ayahNumber: ayah.numberInSurah,
+                        text: cleanText,
+                        normalized: normalizeArabicForSearch(cleanText),
+                        juz: ayah.juz,
+                        hizbQuarter: ayah.hizbQuarter
+                    });
+                }
+            }
+            return ayahSearchIndexCache;
+        }
+
+        async function handleIndexSearch(rawQuery) {
+            currentSearchQuery = rawQuery;
+            currentSearchLimit = 30;
+            const clearBtn = document.getElementById('index-search-clear');
+            const resultsEl = document.getElementById('index-search-results');
+            const indexSection = document.getElementById('surah-index-section');
+            const normalized = normalizeArabicForSearch(rawQuery);
+
+            if (clearBtn) clearBtn.classList.toggle('hidden', !rawQuery);
+
+            if (!normalized) {
+                resultsEl.classList.add('hidden');
+                resultsEl.innerHTML = '';
+                indexSection.classList.remove('hidden');
+                return;
+            }
+
+            indexSection.classList.add('hidden');
+            resultsEl.classList.remove('hidden');
+
+            const index = await ensureAyahSearchIndex();
+            if (currentSearchQuery !== rawQuery) return;
+
+            lastSearchSurahMatches = [];
+            for (let i = 0; i < SURAH_NAMES.length; i++) {
+                const number = i + 1;
+                if (NORMALIZED_SURAH_NAMES[i].includes(normalized) || String(number) === normalized) {
+                    lastSearchSurahMatches.push({ number, name: SURAH_NAMES[i] });
+                }
+            }
+
+            lastSearchAyahMatches = [];
+            const numRef = normalized.match(/^(\d{1,3})\s*[:\-،,\/\s]\s*(\d{1,3})$/);
+            if (numRef) {
+                const sNum = parseInt(numRef[1], 10);
+                const aNum = parseInt(numRef[2], 10);
+                const hit = index.find(item => item.surahNumber === sNum && item.ayahNumber === aNum);
+                if (hit) lastSearchAyahMatches = [hit];
+            } else {
+                const nameRef = normalized.replace(/^سوره\s+/, '').match(/^(.+?)\s+(\d{1,3})$/);
+                if (nameRef) {
+                    const namePart = nameRef[1].trim();
+                    const aNum = parseInt(nameRef[2], 10);
+                    const sIdx = NORMALIZED_SURAH_NAMES.findIndex(n => n === namePart || n.includes(namePart));
+                    if (sIdx !== -1) {
+                        const hit = index.find(item => item.surahNumber === sIdx + 1 && item.ayahNumber === aNum);
+                        if (hit) lastSearchAyahMatches = [hit];
+                    }
+                }
+            }
+            if (lastSearchAyahMatches.length === 0 && normalized.length >= 2) {
+                lastSearchAyahMatches = index.filter(item => item.normalized.includes(normalized));
+            }
+
+            renderSearchResults(normalized);
+        }
+
+        function renderSearchResults(normalized) {
+            const resultsEl = document.getElementById('index-search-results');
+            let html = '';
+
+            if (lastSearchSurahMatches.length > 0) {
+                html += `<div>
+                    <h2 class="text-emerald-800 font-bold text-base mb-2.5 flex items-center justify-between">
+                        <span>السور المطابقة</span>
+                        <span class="text-xs font-normal text-gray-500">${toArabicNumeral(lastSearchSurahMatches.length)}</span>
+                    </h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                        ${lastSearchSurahMatches.map(s => `
+                            <div class="bg-white p-3.5 rounded-xl shadow-sm border border-gray-100 flex items-center justify-between cursor-pointer active:bg-gray-50 transition-colors" onclick="openSurah(${s.number})">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-9 h-9 rounded-full bg-emerald-50 text-emerald-800 flex items-center justify-center font-bold font-cairo border border-emerald-100 text-sm">${s.number}</div>
+                                    <span class="font-amiri text-lg font-bold text-gray-800">${escapeHtml(s.name)}</span>
+                                </div>
+                                <svg class="w-4 h-4 text-gray-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>`;
+            }
+
+            html += `<div>
+                <h2 class="text-emerald-800 font-bold text-base mb-2.5 flex items-center justify-between">
+                    <span>نتائج الآيات</span>
+                    <span class="text-xs font-normal text-gray-500">${lastSearchAyahMatches.length > 0 ? toArabicNumeral(lastSearchAyahMatches.length) + ' آية' : 'لا توجد نتائج'}</span>
+                </h2>`;
+
+            if (normalized.length < 2 && lastSearchAyahMatches.length === 0) {
+                html += `<div class="bg-white rounded-xl border border-gray-100 p-4 text-center text-sm text-gray-500">اكتب حرفين على الأقل للبحث في نص الآيات أو اكتب رقم السورة والآية مثل 2:255</div>`;
+            } else if (lastSearchAyahMatches.length === 0) {
+                html += `<div class="bg-white rounded-xl border border-gray-100 p-5 text-center text-sm text-gray-500">لم يتم العثور على آيات مطابقة لـ «${escapeHtml(currentSearchQuery)}»</div>`;
+            } else {
+                const slice = lastSearchAyahMatches.slice(0, currentSearchLimit);
+                html += `<div class="space-y-2.5">` + slice.map(item => {
+                    const pos = getQuranPosition(item);
+                    const posHtml = pos ? `<span class="text-gray-500 font-normal">الجزء ${toArabicNumeral(pos.juz)} • الحزب ${toArabicNumeral(pos.hizb)} • ${pos.quarterName}</span>` : '';
+                    return `<button type="button" onclick="openSurah(${item.surahNumber}, ${item.ayahNumber})" class="w-full text-right bg-white p-4 rounded-xl shadow-sm border border-gray-100 hover:border-emerald-200 active:bg-gray-50 transition-colors cursor-pointer">
+                        <div class="flex items-center justify-between gap-2 mb-1.5 text-xs font-cairo font-bold text-emerald-800 flex-wrap">
+                            <span>سورة ${escapeHtml(item.surahName)} • الآية ${toArabicNumeral(item.ayahNumber)}</span>
+                            ${posHtml}
+                        </div>
+                        <p class="font-quran text-xl leading-loose text-gray-800">
+                            ${renderQuranTextWithWaqfHtml(item.text)} <span class="ayah-end">\u202D\u06DD${toArabicNumeral(item.ayahNumber)}\u202C</span>
+                        </p>
+                    </button>`;
+                }).join('') + `</div>`;
+
+                if (lastSearchAyahMatches.length > currentSearchLimit) {
+                    html += `<button type="button" onclick="showMoreSearchResults()" class="w-full mt-2.5 py-2.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-900 font-bold text-sm cursor-pointer active:scale-[0.99] transition-transform">
+                        عرض المزيد (${toArabicNumeral(lastSearchAyahMatches.length - currentSearchLimit)} آية متبقية)
+                    </button>`;
+                }
+            }
+            html += `</div>`;
+            resultsEl.innerHTML = html;
+        }
+
+        function showMoreSearchResults() {
+            currentSearchLimit += 30;
+            renderSearchResults(normalizeArabicForSearch(currentSearchQuery));
+        }
+
+        function clearIndexSearch() {
+            const input = document.getElementById('index-search-input');
+            if (input) input.value = '';
+            handleIndexSearch('');
         }
 
         function renderSurahIndex() {
@@ -1228,27 +1204,19 @@
                     const el = document.getElementById(`ayah-${targetAyah}`);
                     if (el) {
                         el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                        el.style.backgroundColor = document.body.classList.contains('dark-mode')
-                            ? 'rgba(251, 191, 36, 0.25)'
-                            : '#fef3c7';
-                        setTimeout(() => el.style.backgroundColor = 'transparent', 2200);
+                        el.classList.add('ayah-highlight');
+                        setTimeout(() => el.classList.remove('ayah-highlight'), 2200);
                     }
-                    updateVisibleAyahInReader();
                 }, 300);
             } else {
                 const readerEl = document.getElementById('view-reader');
                 if (readerEl) readerEl.scrollTop = 0;
-                requestAnimationFrame(() => updateVisibleAyahInReader());
             }
         }
 
         function renderSurahContent(surah) {
             const container = document.getElementById('quran-content');
             const bismillahHeader = document.getElementById('bismillah-header');
-            const surahBannerText = document.getElementById('surah-title-banner-text');
-            if (surahBannerText && SURAH_NAMES[surah.number - 1]) {
-                surahBannerText.textContent = `سورة ${SURAH_NAMES[surah.number - 1]}`;
-            }
             container.innerHTML = '';
             
             if (surah.number !== 1 && surah.number !== 9) {
@@ -1259,41 +1227,10 @@
 
             let html = '';
             surah.ayahs.forEach(ayah => {
-                let text = ayah.text.trim();
-                
-                // الطريقة القاطعة والمضمونة 100%: فحص واقتطاع البسملة من الآية الأولى يدوياً بحساب الحروف
-                if (surah.number !== 1 && surah.number !== 9 && ayah.numberInSurah === 1) {
-                    const bismillahVariants = [
-                        "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
-                        "بِسْمِ ٱللَّهِ ٱلرَّحْمَنِ ٱلرَّحِيمِ",
-                        "بِسْمِ اللهِ الرَّحْمَنِ الرَّحِيمِ",
-                        "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ"
-                    ];
-                    
-                    let matched = false;
-                    for (const bism of bismillahVariants) {
-                        if (text.startsWith(bism)) {
-                            text = text.substring(bism.length).trim();
-                            matched = true;
-                            break;
-                        }
-                    }
-                    
-                    if (!matched && text.startsWith("بِسْمِ")) {
-                        const index = text.indexOf("الرَّحِيمِ");
-                        if (index !== -1) {
-                            text = text.substring(index + "الرَّحِيمِ".length).trim();
-                        } else {
-                            const indexAlternative = text.indexOf("ٱلرَّحِيمِ");
-                            if (indexAlternative !== -1) {
-                                text = text.substring(indexAlternative + "ٱلرَّحِيمِ".length).trim();
-                            }
-                        }
-                    }
-                }
+                let text = stripLeadingBismillah(surah.number, ayah.numberInSurah, ayah.text);
 
                 html += `<span id="ayah-${ayah.numberInSurah}" data-ayah="${ayah.numberInSurah}" class="ayah-wrapper transition-colors duration-200 rounded px-1 cursor-pointer hover:bg-emerald-50/50" onclick="openTafsirModal(${surah.number}, ${ayah.numberInSurah})" title="اضغط لعرض التفسير ومعاني الكلمات">
-                            ${formatQuranDisplayText(text)} <span class="ayah-end">\u06DD${toArabicNumeral(ayah.numberInSurah)}</span>
+                            ${renderQuranTextWithWaqfHtml(text)} <span class="ayah-end">\u202D\u06DD${toArabicNumeral(ayah.numberInSurah)}\u202C</span>
                          </span>`;
             });
             
@@ -1311,48 +1248,31 @@
             if (currentSurahId > 1) openSurah(currentSurahId - 1);
         }
 
-        function updateVisibleAyahInReader() {
-            const readerEl = document.getElementById('view-reader');
-            if (!readerEl || currentView !== 'reader' || !currentSurahObj) return;
-            const readerRect = readerEl.getBoundingClientRect();
-            if (readerRect.height === 0) return;
-            const targetY = readerRect.top + Math.min(120, readerRect.height * 0.2);
-            const ayahs = readerEl.querySelectorAll('.ayah-wrapper');
-            for (let i = 0; i < ayahs.length; i++) {
-                const el = ayahs[i];
-                const rect = el.getBoundingClientRect();
-                if (rect.bottom >= targetY) {
-                    const ayahAttr = el.getAttribute('data-ayah');
-                    if (ayahAttr) {
-                        const parsed = parseInt(ayahAttr, 10);
-                        if (parsed !== activeAyahInView) {
-                            activeAyahInView = parsed;
-                        }
-                        updateReaderMetaBar(currentSurahObj, activeAyahInView);
-                    }
-                    break;
-                }
-            }
-        }
-
         function setupIntersectionObserver() {
+            if (ayahObserver) {
+                ayahObserver.disconnect();
+                ayahObserver = null;
+            }
             const readerEl = document.getElementById('view-reader');
-            if (!readerEl) return;
-            if (ayahScrollHandler) {
-                readerEl.removeEventListener('scroll', ayahScrollHandler);
-                ayahScrollHandler = null;
-            }
-            if (ayahScrollRaf) {
-                cancelAnimationFrame(ayahScrollRaf);
-                ayahScrollRaf = 0;
-            }
-
-            ayahScrollHandler = () => {
-                if (ayahScrollRaf) cancelAnimationFrame(ayahScrollRaf);
-                ayahScrollRaf = requestAnimationFrame(updateVisibleAyahInReader);
+            const ayahs = document.querySelectorAll('#view-reader .ayah-wrapper');
+            const options = {
+                root: readerEl,
+                rootMargin: "-10% 0px -70% 0px",
+                threshold: 0
             };
 
-            readerEl.addEventListener('scroll', ayahScrollHandler, { passive: true });
+            ayahObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        activeAyahInView = parseInt(entry.target.getAttribute('data-ayah'));
+                        if (currentSurahObj) {
+                            updateReaderMetaBar(currentSurahObj, activeAyahInView);
+                        }
+                    }
+                });
+            }, options);
+
+            ayahs.forEach(ayah => ayahObserver.observe(ayah));
         }
 
         function saveCurrentBookmark() {
@@ -1490,7 +1410,7 @@
                 ? ` • الجزء ${toArabicNumeral(currentAyahPosition.juz)} • الحزب ${toArabicNumeral(currentAyahPosition.hizb)} • ${currentAyahPosition.quarterName}`
                 : '';
             document.getElementById('tafsir-surah-info').textContent = `سورة ${SURAH_NAMES[activeTafsirSurah - 1]} - الآية ${toArabicNumeral(activeTafsirAyah)}${posText}`;
-            document.getElementById('tafsir-ayah-text').textContent = `﴿ ${formatQuranDisplayText(currentAyahFullText)} ﴾`;
+            document.getElementById('tafsir-ayah-text').innerHTML = `﴿ ${renderQuranTextWithWaqfHtml(currentAyahFullText)} ﴾`;
 
             const wordsListEl = document.getElementById('tafsir-words-list');
             const wordsSectionEl = document.getElementById('tafsir-words-section');

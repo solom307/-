@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @font-face {
-    font-family: 'Amiri Quran';
-    src: url('/fonts/AmiriQuran-Regular.ttf') format('truetype');
+    font-family: 'Scheherazade New';
+    src: url('/fonts/ScheherazadeNew-Regular.woff2') format('woff2');
     font-weight: 400;
     font-style: normal;
     font-display: swap;
@@ -47,9 +47,9 @@ body {
 }
 
 .font-quran {
-    font-family: 'Amiri Quran', 'Amiri', serif;
+    font-family: 'Scheherazade New', 'Amiri', serif;
     font-weight: 400;
-    font-feature-settings: "kern" 1, "liga" 1, "rlig" 1, "mark" 1, "mkmk" 1;
+    font-feature-settings: "kern" 1, "liga" 1, "rlig" 1, "mark" 1, "mkmk" 1, "cv60" 1;
     text-rendering: optimizeLegibility;
 }
 
@@ -58,13 +58,13 @@ body {
 }
 
 .quran-text {
-    font-family: 'Amiri Quran', 'Amiri', serif;
+    font-family: 'Scheherazade New', 'Amiri', serif;
     font-weight: 400;
-    font-size: 1.7rem;
-    line-height: 2.35;
+    font-size: 2rem;
+    line-height: 2.25;
     text-align: justify;
     text-justify: inter-word;
-    font-feature-settings: "kern" 1, "liga" 1, "rlig" 1, "mark" 1, "mkmk" 1;
+    font-feature-settings: "kern" 1, "liga" 1, "rlig" 1, "mark" 1, "mkmk" 1, "cv60" 1;
     text-rendering: optimizeLegibility;
 }
 
@@ -82,8 +82,32 @@ body.dark-mode .ayah-wrapper:hover {
     background-color: rgba(167, 243, 208, 0.12);
 }
 
+.ayah-highlight {
+    background-color: #fef3c7 !important;
+    border-radius: 6px;
+}
+
+body.dark-mode .ayah-highlight {
+    background-color: rgba(251, 191, 36, 0.24) !important;
+}
+
+.waqf-mark {
+    display: inline-block;
+    font-family: 'Amiri', serif;
+    font-weight: 700;
+    font-size: 0.46em;
+    line-height: 1;
+    color: var(--accent);
+    vertical-align: 0.72em;
+    margin: 0 0.22em;
+    padding: 0 0.08em;
+    white-space: nowrap;
+    unicode-bidi: isolate;
+    user-select: none;
+}
+
 .ayah-end {
-    font-family: 'Amiri Quran', 'Amiri', serif;
+    font-family: 'Scheherazade New', 'Amiri', serif;
     font-weight: 400;
     color: var(--accent);
     font-size: 1.05em;
@@ -96,46 +120,22 @@ body.dark-mode .ayah-wrapper:hover {
 }
 
 .reader-meta-bar {
-    position: relative;
-    z-index: 15;
-    flex-shrink: 0;
-    min-height: 40px;
-    padding: 0.5rem 0.75rem;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    margin: 0 -1rem 1.25rem;
+    padding: 0.55rem 0.75rem;
     background-color: var(--card-bg);
-    border-bottom: 1.5px solid var(--border-color);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    border-bottom: 1px solid var(--border-color);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     color: var(--primary);
 }
 
 .reader-meta-sep {
     width: 1px;
-    height: 1.1rem;
+    height: 1rem;
     background-color: var(--border-color);
     flex-shrink: 0;
-}
-
-.surah-title-banner {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.75rem;
-    margin: 0 auto 1.25rem;
-    padding: 0.6rem 1.25rem;
-    max-width: 24rem;
-    background-color: var(--card-bg);
-    border: 1.5px solid var(--border-color);
-    border-radius: 0.875rem;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
-    color: var(--primary);
-}
-
-.surah-title-ornament {
-    width: 0.45rem;
-    height: 0.45rem;
-    transform: rotate(45deg);
-    background-color: var(--accent);
-    flex-shrink: 0;
-    opacity: 0.85;
 }
 
 .view-section {

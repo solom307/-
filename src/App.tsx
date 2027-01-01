@@ -91,18 +91,42 @@ const surahsList = rawQuranData as unknown as Surah[];
 const tafsirDictionary = rawTafsirData as Record<string, string[]>;
 const gharibDictionary = rawGharibData as Record<string, Record<string, string>>;
 
+const WAQF_LABELS: Record<string, string> = {
+  '\u06D6': 'صلى',
+  '\u06D7': 'قلى',
+  '\u06D8': 'م',
+  '\u06D9': 'لا',
+  '\u06DA': 'ج',
+  '\u06DB': '∴',
+};
+
 const formatQuranDisplayText = (text: string) =>
   text
-    // Use small high maddah (U+06E4) so maddah positions cleanly above dagger alif in Amiri Quran
-    .replace(/\u0653/g, '\u06E4')
-    // Make 17:7 (لِيَسُۥٓـُٔوا۟) clear with full waw, high maddah, and standalone hamza matching سُوٓءُ
-    .replace(/\u06E5\u06E4\u0640\u0654\u064F/g, '\u0648\u06E4\u0621\u064F')
-    // Tanzil v1.1: replace mid-word non-joining small yeh (U+06E6) with connected tatweel + small high yeh (U+0640 U+06E7)
-    // Skip U+06E6 followed by shadda/fatha (7:196, 27:36) to avoid colliding above-marks on the same tatweel
+    .replace(/^\uFEFF/, '')
+    // Make 17:7 (لِيَسُۥٓـُٔوا۟) clear with full waw, maddah, and standalone hamza matching سُوٓءُ
+    .replace(/\u06E5[\u0653\u06E4]\u0640\u0654\u064F/g, '\u0648\u0653\u0621\u064F')
+    // Make الآخرة / الآخر and all 207 لْءَا words clear as لْآ without colliding hamza
+    .replace(/\u0644\u0652\u0621\u064E\u0627/g, '\u0644\u0652\u0622')
+    // Replace mid-word non-joining small yeh (U+06E6) with connected tatweel + small high yeh (e.g. 17:55 ٱلنَّبِيِّـۧنَ)
     .replace(/\u06E6(?=\u0650?[\u0621-\u064A])/g, '\u0640\u06E7')
-    // Strip Tanzil sequential-tanween markers (U+06E2/U+06ED) that render as small meem in Amiri Quran
-    // Keep them only for true iqlab when followed by ba (ب)
+    // Strip Tanzil sequential-tanween markers (U+06E2/U+06ED) unless followed by ba (ب) for true iqlab
     .replace(/([\u064B\u064C\u064D])[\u06E2\u06ED](?![\u0627\u0649\u0670\u06E4\u0653\s\u06D6-\u06DE\u06DF-\u06E1\u06E3\u06E9-\u06EC]*\u0628)/g, '$1');
+
+const renderQuranTextWithWaqf = (text: string) => {
+  const formatted = formatQuranDisplayText(text);
+  const parts = formatted.split(/\s*([\u06D6-\u06DB])\s*/g);
+  return parts.map((part, idx) => {
+    const label = WAQF_LABELS[part];
+    if (label) {
+      return (
+        <span key={idx} className="waqf-mark" aria-label={`علامة وقف ${label}`}>
+          {label}
+        </span>
+      );
+    }
+    return part ? <React.Fragment key={idx}>{part}</React.Fragment> : null;
+  });
+};
 
 const BISMILLAH_VARIANTS = [
   'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
@@ -112,7 +136,7 @@ const BISMILLAH_VARIANTS = [
 ];
 
 const stripLeadingBismillah = (surahNumber: number, ayahNumber: number, text: string) => {
-  let clean = text.trim();
+  let clean = text.replace(/^\uFEFF/, '').trim();
   if (surahNumber !== 1 && surahNumber !== 9 && ayahNumber === 1) {
     for (const variant of BISMILLAH_VARIANTS) {
       if (clean.startsWith(variant)) {
@@ -132,6 +156,7 @@ const stripLeadingBismillah = (surahNumber: number, ayahNumber: number, text: st
 const normalizeArabicForSearch = (text: string) => {
   const arabicDigits = '٠١٢٣٤٥٦٧٨٩';
   return text
+    .replace(/^\uFEFF/, '')
     .replace(/[٠-٩]/g, d => String(arabicDigits.indexOf(d)))
     .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E8\u06EA-\u06ED\u0640]/g, '')
     .replace(/[أإآٱ]/g, 'ا')
@@ -179,12 +204,39 @@ const getQuranPosition = (ayah?: Pick<Ayah, 'juz' | 'hizbQuarter'> | null) => {
   };
 };
 
+interface SearchIndexItem {
+  surahNumber: number;
+  surahName: string;
+  ayahNumber: number;
+  text: string;
+  normalized: string;
+  juz?: number;
+  hizbQuarter?: number;
+}
+
+const AYAH_SEARCH_INDEX: SearchIndexItem[] = surahsList.flatMap(surah =>
+  surah.ayahs.map(ayah => {
+    const cleanText = stripLeadingBismillah(surah.number, ayah.numberInSurah, ayah.text);
+    return {
+      surahNumber: surah.number,
+      surahName: SURAH_NAMES[surah.number - 1] || surah.name,
+      ayahNumber: ayah.numberInSurah,
+      text: cleanText,
+      normalized: normalizeArabicForSearch(cleanText),
+      juz: ayah.juz,
+      hizbQuarter: ayah.hizbQuarter,
+    };
+  })
+);
+
+const NORMALIZED_SURAH_NAMES = SURAH_NAMES.map(name => normalizeArabicForSearch(name));
+
 export default function App() {
   const [currentView, setCurrentView] = useState<'home' | 'reader' | 'dua'>('home');
   const [currentSurahId, setCurrentSurahId] = useState<number | null>(null);
   const [activeAyahInView, setActiveAyahInView] = useState<number>(1);
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [visibleAyahResults, setVisibleAyahResults] = useState<number>(50);
+  const [visibleSearchLimit, setVisibleSearchLimit] = useState<number>(30);
   const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
     return localStorage.getItem('quran_dark_mode') === 'enabled';
   });
@@ -310,103 +362,46 @@ export default function App() {
     return getQuranPosition(ayahObj);
   }, [currentSurah, activeAyahInView]);
 
-  // Pre-indexed normalized surahs and ayahs for instant offline search
-  const normalizedSurahs = useMemo(
-    () =>
-      SURAH_NAMES.map((name, idx) => ({
-        number: idx + 1,
-        name,
-        normalized: normalizeArabicForSearch(name),
-      })),
-    []
-  );
+  // In-index offline search (surah names, direct reference like 2:255 / البقرة 255, and ayah text)
+  const normalizedQuery = useMemo(() => normalizeArabicForSearch(searchQuery), [searchQuery]);
+  const isSearching = normalizedQuery.length > 0;
 
-  const normalizedAyahIndex = useMemo(() => {
-    const items: Array<{
-      surahNumber: number;
-      surahName: string;
-      ayahNumber: number;
-      text: string;
-      normalized: string;
-      juz?: number;
-      hizbQuarter?: number;
-    }> = [];
-    for (const surah of surahsList) {
-      const surahName = SURAH_NAMES[surah.number - 1] || surah.name;
-      for (const ayah of surah.ayahs) {
-        const cleanText = stripLeadingBismillah(surah.number, ayah.numberInSurah, ayah.text);
-        items.push({
-          surahNumber: surah.number,
-          surahName,
-          ayahNumber: ayah.numberInSurah,
-          text: cleanText,
-          normalized: normalizeArabicForSearch(cleanText),
-          juz: ayah.juz,
-          hizbQuarter: ayah.hizbQuarter,
-        });
+  const matchingSurahs = useMemo(() => {
+    if (!isSearching) return [];
+    const out: { number: number; name: string }[] = [];
+    for (let i = 0; i < SURAH_NAMES.length; i++) {
+      const number = i + 1;
+      if (NORMALIZED_SURAH_NAMES[i].includes(normalizedQuery) || String(number) === normalizedQuery) {
+        out.push({ number, name: SURAH_NAMES[i] });
       }
     }
-    return items;
-  }, []);
+    return out;
+  }, [isSearching, normalizedQuery]);
 
-  const searchResults = useMemo(() => {
-    const raw = searchQuery.trim();
-    if (!raw) return null;
-
-    const normalized = normalizeArabicForSearch(raw);
-    const cleanedRef = normalized.replace(/^(سوره|سورة)\s+/, '');
-
-    // Direct reference match: "2:255" or "2 255" or "البقرة 255" or "البقرة:255"
-    let directMatch: (typeof normalizedAyahIndex)[number] | null = null;
-    const numRef = cleanedRef.match(/^(\d{1,3})\s*[:\-،,/\s]\s*(\d{1,3})$/);
+  const matchingAyahs = useMemo(() => {
+    if (!isSearching) return [];
+    // Check direct reference: "2:255" or "2 255"
+    const numRef = normalizedQuery.match(/^(\d{1,3})\s*[:\-،,\/\s]\s*(\d{1,3})$/);
     if (numRef) {
       const sNum = parseInt(numRef[1], 10);
       const aNum = parseInt(numRef[2], 10);
-      directMatch =
-        normalizedAyahIndex.find(item => item.surahNumber === sNum && item.ayahNumber === aNum) || null;
-    } else {
-      const nameRef = cleanedRef.match(/^(.+?)\s*[:\-،,/]?\s*(?:ايه\s*)?(\d{1,3})$/);
-      if (nameRef) {
-        const sQuery = nameRef[1].trim();
-        const aNum = parseInt(nameRef[2], 10);
-        const targetSurah = normalizedSurahs.find(s => s.normalized === sQuery || s.normalized.includes(sQuery));
-        if (targetSurah) {
-          directMatch =
-            normalizedAyahIndex.find(
-              item => item.surahNumber === targetSurah.number && item.ayahNumber === aNum
-            ) || null;
-        }
+      const hit = AYAH_SEARCH_INDEX.find(item => item.surahNumber === sNum && item.ayahNumber === aNum);
+      if (hit) return [hit];
+    }
+    // Check "سورة البقرة 255" or "البقرة 255"
+    const nameRef = normalizedQuery.replace(/^سوره\s+/, '').match(/^(.+?)\s+(\d{1,3})$/);
+    if (nameRef) {
+      const namePart = nameRef[1].trim();
+      const aNum = parseInt(nameRef[2], 10);
+      const sIdx = NORMALIZED_SURAH_NAMES.findIndex(n => n === namePart || n.includes(namePart));
+      if (sIdx !== -1) {
+        const hit = AYAH_SEARCH_INDEX.find(item => item.surahNumber === sIdx + 1 && item.ayahNumber === aNum);
+        if (hit) return [hit];
       }
     }
-
-    const matchingSurahs = normalizedSurahs.filter(
-      s => s.normalized.includes(cleanedRef) || String(s.number) === cleanedRef
-    );
-
-    const matchingAyahs =
-      normalized.length >= 2 || directMatch
-        ? (() => {
-            const matches = normalizedAyahIndex.filter(item =>
-              normalized.length >= 2 ? item.normalized.includes(normalized) : false
-            );
-            if (directMatch && !matches.some(m => m.surahNumber === directMatch!.surahNumber && m.ayahNumber === directMatch!.ayahNumber)) {
-              return [directMatch, ...matches];
-            }
-            if (directMatch) {
-              return [
-                directMatch,
-                ...matches.filter(m => !(m.surahNumber === directMatch!.surahNumber && m.ayahNumber === directMatch!.ayahNumber)),
-              ];
-            }
-            return matches;
-          })()
-        : [];
-
-    return {
-      surahs: matchingSurahs,
-      ayahs: matchingAyahs,
-    };
-  }, [searchQuery, normalizedSurahs, normalizedAyahIndex]);
+    if (normalizedQuery.length < 2) return [];
+    return AYAH_SEARCH_INDEX.filter(item => item.normalized.includes(normalizedQuery));
+  }, [isSearching, normalizedQuery]);
 
   // Open surah
   const openSurah = (surahNumber: number, targetAyah: number | null = null) => {
@@ -419,11 +414,9 @@ export default function App() {
         const el = document.getElementById(`ayah-${targetAyah}`);
         if (el) {
           el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          el.style.backgroundColor = document.body.classList.contains('dark-mode')
-            ? 'rgba(251, 191, 36, 0.25)'
-            : '#fef3c7';
+          el.classList.add('ayah-highlight');
           setTimeout(() => {
-            el.style.backgroundColor = 'transparent';
+            el.classList.remove('ayah-highlight');
           }, 2200);
         }
       }, 300);
@@ -435,43 +428,31 @@ export default function App() {
     }
   };
 
-  // Track visible ayah in reader (IntersectionObserver + reliable scroll listener for nested scroll containers)
+  // Intersection observer for tracking visible ayah
   useEffect(() => {
     if (currentView !== 'reader' || !currentSurah) return;
 
     const readerEl = document.getElementById('view-reader');
-    if (!readerEl) return;
+    const ayahs = document.querySelectorAll('#view-reader .ayah-wrapper');
+    const options = {
+      root: readerEl,
+      rootMargin: "-10% 0px -70% 0px",
+      threshold: 0
+    };
 
-    const updateVisibleAyah = () => {
-      const readerRect = readerEl.getBoundingClientRect();
-      const targetY = readerRect.top + Math.min(120, readerRect.height * 0.2);
-      const ayahs = readerEl.querySelectorAll('.ayah-wrapper');
-      for (let i = 0; i < ayahs.length; i++) {
-        const el = ayahs[i];
-        const rect = el.getBoundingClientRect();
-        if (rect.bottom >= targetY) {
-          const ayahAttr = el.getAttribute('data-ayah');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const ayahAttr = entry.target.getAttribute('data-ayah');
           if (ayahAttr) {
             setActiveAyahInView(parseInt(ayahAttr, 10));
           }
-          break;
         }
-      }
-    };
+      });
+    }, options);
 
-    let rafId = 0;
-    const handleScroll = () => {
-      if (rafId) cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(updateVisibleAyah);
-    };
-
-    readerEl.addEventListener('scroll', handleScroll, { passive: true });
-    updateVisibleAyah();
-
-    return () => {
-      readerEl.removeEventListener('scroll', handleScroll);
-      if (rafId) cancelAnimationFrame(rafId);
-    };
+    ayahs.forEach(ayah => observer.observe(ayah));
+    return () => observer.disconnect();
   }, [currentView, currentSurah]);
 
   // Bookmark handler
@@ -595,7 +576,7 @@ export default function App() {
   // Header title calculation
   const getHeaderTitle = () => {
     if (currentView === 'reader' && currentSurahId) {
-      return `سورة ${SURAH_NAMES[currentSurahId - 1]}`;
+      return SURAH_NAMES[currentSurahId - 1];
     }
     if (currentView === 'dua') {
       return "دعاء الختم";
@@ -606,7 +587,7 @@ export default function App() {
   return (
     <div className="flex flex-col h-screen h-[100dvh]">
       {/* Header */}
-      <header className="bg-emerald-900 text-amber-50 px-3 py-3 sm:p-4 shadow-md flex flex-wrap justify-between items-center gap-2 z-20 relative shrink-0">
+      <header className="bg-emerald-900 text-amber-50 px-3 py-3 sm:p-4 shadow-md flex flex-wrap justify-between items-center gap-2 z-20 sticky top-0 shrink-0">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           {currentView === 'reader' && (
             <button
@@ -662,33 +643,8 @@ export default function App() {
         </div>
       </header>
 
-      {/* Juz / Hizb / Quarter Bar - fixed directly below header so it is never overlapped */}
-      {currentView === 'reader' && currentSurah && activePosition && (
-        <div
-          id="reader-meta-bar"
-          className="reader-meta-bar flex flex-wrap items-center justify-around gap-x-2.5 gap-y-1 text-xs sm:text-sm font-cairo font-bold"
-          aria-label="موضع القراءة الحالي"
-        >
-          <span className="whitespace-nowrap">
-            سورة <span style={{ color: 'var(--accent)' }}>{SURAH_NAMES[currentSurah.number - 1]}</span>
-          </span>
-          <span className="reader-meta-sep" aria-hidden="true" />
-          <span className="whitespace-nowrap">
-            الجزء <span style={{ color: 'var(--accent)' }}>{toArabicNumeral(activePosition.juz)}</span>
-          </span>
-          <span className="reader-meta-sep" aria-hidden="true" />
-          <span className="whitespace-nowrap">
-            الحزب <span style={{ color: 'var(--accent)' }}>{toArabicNumeral(activePosition.hizb)}</span>
-          </span>
-          <span className="reader-meta-sep" aria-hidden="true" />
-          <span className="whitespace-nowrap">
-            {activePosition.quarterName}
-          </span>
-        </div>
-      )}
-
       {/* Main Container */}
-      <main className="flex-1 min-h-0 relative overflow-hidden bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDQwIDQwIj48cGF0aCBkPSJNMjAgMjBjNS41MjMgMCAxMC00LjQ3NyAxMC0xMHMtNC40NzctMTAtMTAtMTAtMTAtIGNwLTUuNTIzIDAtMTAtNC40NzctMTAtMTBzNC40NzctMQAxMC0xMCAxMCA0LjQ3NyAxMCAxMHYxMGgtMjB2LTEwaDIweiIgnZmlsbD0iIzE0NTMyZCIgZmlsbC1vcGFjaXR5PSIwLjAyIi8+PC9zdmc+')]">
+      <main className="flex-1 relative overflow-hidden bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDQwIDQwIj48cGF0aCBkPSJNMjAgMjBjNS41MjMgMCAxMC00LjQ3NyAxMC0xMHMtNC40NzctMTAtMTAtMTAtMTAtIGNwLTUuNTIzIDAtMTAtNC40NzctMTAtMTBzNC40NzctMQAxMC0xMCAxMCA0LjQ3NyAxMCAxMHYxMGgtMjB2LTEwaDIweiIgnZmlsbD0iIzE0NTMyZCIgZmlsbC1vcGFjaXR5PSIwLjAyIi8+PC9zdmc+')]">
         
         {/* Home View */}
         <section
@@ -737,80 +693,62 @@ export default function App() {
             </div>
           </div>
 
-          <h2 className="text-emerald-800 font-bold text-lg mb-3 flex items-center gap-2">
-            <BookOpen className="w-5 h-5 shrink-0" /> فهرس السور
-          </h2>
-
-          {/* Search box for surahs & ayahs (100% offline) */}
-          <div className="index-search-wrapper mb-4">
-            <Search className="w-4 h-4 index-search-icon shrink-0" aria-hidden="true" />
-            <input
-              id="index-search-input"
-              type="search"
-              value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                setVisibleAyahResults(50);
-              }}
-              placeholder="ابحث عن سورة أو آية أو كلمة... (مثال: الحي القيوم أو 2:255)"
-              aria-label="ابحث عن سورة أو آية"
-              className="index-search-input"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchQuery('');
-                  setVisibleAyahResults(50);
+          {/* Offline Ayah & Surah Search inside Index */}
+          <div className="mb-5">
+            <label htmlFor="index-search-input" className="text-emerald-800 font-bold text-sm mb-2 flex items-center gap-2">
+              <Search className="w-4 h-4 shrink-0" /> البحث عن آية أو سورة
+            </label>
+            <div className="index-search-wrapper">
+              <Search className="w-4 h-4 index-search-icon shrink-0" aria-hidden="true" />
+              <input
+                id="index-search-input"
+                type="search"
+                value={searchQuery}
+                onChange={e => {
+                  setSearchQuery(e.target.value);
+                  setVisibleSearchLimit(30);
                 }}
-                aria-label="مسح البحث"
-                className="index-search-clear shrink-0 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
+                placeholder="مثال: الحي القيوم أو 2:255"
+                className="index-search-input"
+                autoComplete="off"
+                dir="rtl"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery('');
+                    setVisibleSearchLimit(30);
+                  }}
+                  className="index-search-clear"
+                  aria-label="مسح البحث"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
           </div>
 
-          {!searchResults ? (
-            <div id="surah-list" className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-              {SURAH_NAMES.map((name, index) => {
-                const number = index + 1;
-                return (
-                  <div
-                    key={number}
-                    className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex items-center justify-between cursor-pointer active:bg-gray-50 transition-colors"
-                    onClick={() => openSurah(number)}
-                  >
-                    <div className="flex items-center gap-4">
-                      <div className="w-10 h-10 rounded-full bg-emerald-50 text-emerald-800 flex items-center justify-center font-bold font-cairo border border-emerald-100">
-                        {number}
-                      </div>
-                      <span className="font-amiri text-xl font-bold text-gray-800">{name}</span>
-                    </div>
-                    <ChevronLeft className="w-4 h-4 text-gray-400 shrink-0" />
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
+          {isSearching ? (
             <div className="space-y-5">
-              {searchResults.surahs.length > 0 && (
+              {matchingSurahs.length > 0 && (
                 <div>
-                  <h3 className="text-sm font-bold text-emerald-800 mb-2.5">
-                    السور المطابقة ({toArabicNumeral(searchResults.surahs.length)})
-                  </h3>
+                  <h2 className="text-emerald-800 font-bold text-base mb-2.5 flex items-center justify-between">
+                    <span>السور المطابقة</span>
+                    <span className="text-xs font-normal text-gray-500">{toArabicNumeral(matchingSurahs.length)}</span>
+                  </h2>
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-                    {searchResults.surahs.map((s) => (
+                    {matchingSurahs.map(s => (
                       <div
                         key={s.number}
-                        className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex items-center justify-between cursor-pointer active:bg-gray-50 transition-colors"
+                        className="bg-white p-3.5 rounded-xl shadow-sm border border-gray-100 flex items-center justify-between cursor-pointer active:bg-gray-50 transition-colors"
                         onClick={() => openSurah(s.number)}
                       >
-                        <div className="flex items-center gap-4">
-                          <div className="w-10 h-10 rounded-full bg-emerald-50 text-emerald-800 flex items-center justify-center font-bold font-cairo border border-emerald-100">
+                        <div className="flex items-center gap-3">
+                          <div className="w-9 h-9 rounded-full bg-emerald-50 text-emerald-800 flex items-center justify-center font-bold font-cairo border border-emerald-100 text-sm">
                             {s.number}
                           </div>
-                          <span className="font-amiri text-xl font-bold text-gray-800">{s.name}</span>
+                          <span className="font-amiri text-lg font-bold text-gray-800">{s.name}</span>
                         </div>
                         <ChevronLeft className="w-4 h-4 text-gray-400 shrink-0" />
                       </div>
@@ -820,76 +758,119 @@ export default function App() {
               )}
 
               <div>
-                <h3 className="text-sm font-bold text-emerald-800 mb-2.5">
-                  الآيات المطابقة ({toArabicNumeral(searchResults.ayahs.length)})
-                </h3>
-                {searchResults.ayahs.length === 0 ? (
+                <h2 className="text-emerald-800 font-bold text-base mb-2.5 flex items-center justify-between">
+                  <span>نتائج الآيات</span>
+                  <span className="text-xs font-normal text-gray-500">
+                    {matchingAyahs.length > 0 ? `${toArabicNumeral(matchingAyahs.length)} آية` : 'لا توجد نتائج'}
+                  </span>
+                </h2>
+                {normalizedQuery.length < 2 && matchingAyahs.length === 0 ? (
+                  <div className="bg-white rounded-xl border border-gray-100 p-4 text-center text-sm text-gray-500">
+                    اكتب حرفين على الأقل للبحث في نص الآيات أو اكتب رقم السورة والآية مثل 2:255
+                  </div>
+                ) : matchingAyahs.length === 0 ? (
                   <div className="bg-white rounded-xl border border-gray-100 p-5 text-center text-sm text-gray-500">
-                    {searchResults.surahs.length > 0
-                      ? 'لا توجد آيات مطابقة لهذا النص.'
-                      : 'لا توجد نتائج مطابقة. جرّب كلمة أخرى أو رقم سورة وآية مثل 2:255.'}
+                    لم يتم العثور على آيات مطابقة لـ «{searchQuery}»
                   </div>
                 ) : (
                   <div className="space-y-2.5">
-                    {searchResults.ayahs.slice(0, visibleAyahResults).map((item) => {
+                    {matchingAyahs.slice(0, visibleSearchLimit).map(item => {
                       const pos = getQuranPosition(item);
                       return (
                         <button
                           key={`${item.surahNumber}-${item.ayahNumber}`}
                           type="button"
                           onClick={() => openSurah(item.surahNumber, item.ayahNumber)}
-                          className="w-full text-right bg-white p-4 rounded-xl shadow-sm border border-gray-100 hover:border-emerald-300 transition-colors cursor-pointer"
+                          className="w-full text-right bg-white p-4 rounded-xl shadow-sm border border-gray-100 hover:border-emerald-200 active:bg-gray-50 transition-colors cursor-pointer"
                         >
-                          <div className="flex flex-wrap items-center justify-between gap-2 mb-2 text-xs font-bold">
-                            <span className="text-emerald-800">
-                              سورة {item.surahName} • آية {toArabicNumeral(item.ayahNumber)}
+                          <div className="flex items-center justify-between gap-2 mb-1.5 text-xs font-cairo font-bold text-emerald-800 flex-wrap">
+                            <span>
+                              سورة {item.surahName} • الآية {toArabicNumeral(item.ayahNumber)}
                             </span>
                             {pos && (
                               <span className="text-gray-500 font-normal">
-                                الجزء {toArabicNumeral(pos.juz)} • الحزب {toArabicNumeral(pos.hizb)}
+                                الجزء {toArabicNumeral(pos.juz)} • الحزب {toArabicNumeral(pos.hizb)} • {pos.quarterName}
                               </span>
                             )}
                           </div>
                           <p className="font-quran text-xl leading-loose text-gray-800 line-clamp-3">
-                            {formatQuranDisplayText(item.text)}
-                            <span className="ayah-end">{`\u06DD${toArabicNumeral(item.ayahNumber)}`}</span>
+                            {renderQuranTextWithWaqf(item.text)}{' '}
+                            <span className="ayah-end">{`\u202D\u06DD${toArabicNumeral(item.ayahNumber)}\u202C`}</span>
                           </p>
                         </button>
                       );
                     })}
-                    {searchResults.ayahs.length > visibleAyahResults && (
+                    {matchingAyahs.length > visibleSearchLimit && (
                       <button
                         type="button"
-                        onClick={() => setVisibleAyahResults(prev => prev + 50)}
-                        className="w-full py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold text-sm cursor-pointer active:scale-[0.99] transition-transform"
+                        onClick={() => setVisibleSearchLimit(prev => prev + 30)}
+                        className="w-full py-2.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-900 font-bold text-sm cursor-pointer active:scale-[0.99] transition-transform"
                       >
-                        عرض المزيد ({toArabicNumeral(searchResults.ayahs.length - visibleAyahResults)} آية متبقية)
+                        عرض المزيد ({toArabicNumeral(matchingAyahs.length - visibleSearchLimit)} آية متبقية)
                       </button>
                     )}
                   </div>
                 )}
               </div>
             </div>
+          ) : (
+            <>
+              <h2 className="text-emerald-800 font-bold text-lg mb-3 flex items-center gap-2">
+                <BookOpen className="w-5 h-5 shrink-0" /> فهرس السور
+              </h2>
+              <div id="surah-list" className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                {SURAH_NAMES.map((name, index) => {
+                  const number = index + 1;
+                  return (
+                    <div
+                      key={number}
+                      className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex items-center justify-between cursor-pointer active:bg-gray-50 transition-colors"
+                      onClick={() => openSurah(number)}
+                    >
+                      <div className="flex items-center gap-4">
+                        <div className="w-10 h-10 rounded-full bg-emerald-50 text-emerald-800 flex items-center justify-center font-bold font-cairo border border-emerald-100">
+                          {number}
+                        </div>
+                        <span className="font-amiri text-xl font-bold text-gray-800">{name}</span>
+                      </div>
+                      <ChevronLeft className="w-4 h-4 text-gray-400 shrink-0" />
+                    </div>
+                  );
+                })}
+              </div>
+            </>
           )}
         </section>
 
         {/* Reader View */}
         <section
           id="view-reader"
-          className={`view-section px-4 pt-5 pb-24 ${currentView === 'reader' ? 'active' : ''}`}
+          className={`view-section px-4 pt-0 pb-24 ${currentView === 'reader' ? 'active' : ''}`}
         >
           {currentSurah && (
             <>
-              <div id="surah-title-banner" className="surah-title-banner">
-                <span className="surah-title-ornament" aria-hidden="true" />
-                <h2 className="font-amiri font-bold text-2xl sm:text-3xl leading-snug">
-                  سورة {SURAH_NAMES[currentSurah.number - 1]}
-                </h2>
-                <span className="surah-title-ornament" aria-hidden="true" />
-              </div>
+              {activePosition && (
+                <div
+                  id="reader-meta-bar"
+                  className="reader-meta-bar flex items-center justify-around gap-2 text-xs sm:text-sm font-cairo font-bold"
+                  aria-label="موضع القراءة الحالي"
+                >
+                  <span className="whitespace-nowrap">
+                    الجزء <span style={{ color: 'var(--accent)' }}>{toArabicNumeral(activePosition.juz)}</span>
+                  </span>
+                  <span className="reader-meta-sep" aria-hidden="true" />
+                  <span className="whitespace-nowrap">
+                    الحزب <span style={{ color: 'var(--accent)' }}>{toArabicNumeral(activePosition.hizb)}</span>
+                  </span>
+                  <span className="reader-meta-sep" aria-hidden="true" />
+                  <span className="whitespace-nowrap">
+                    {activePosition.quarterName}
+                  </span>
+                </div>
+              )}
 
               {currentSurah.number !== 1 && currentSurah.number !== 9 && (
-                <div id="bismillah-header" className="text-center mb-8 mt-1">
+                <div id="bismillah-header" className="text-center mb-8 mt-2">
                   <h2 className="font-quran font-normal text-3xl leading-relaxed text-emerald-900 bg-emerald-50 py-3 rounded-xl border border-emerald-100 shadow-sm inline-block px-10">
                     بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
                   </h2>
@@ -898,36 +879,7 @@ export default function App() {
 
               <div id="quran-content" className="quran-text pb-4">
                 {currentSurah.ayahs.map(ayah => {
-                  let text = ayah.text.trim();
-
-                  // Slicing bismillah from ayah 1 if not Al-Fatiha or At-Tawbah
-                  if (currentSurah.number !== 1 && currentSurah.number !== 9 && ayah.numberInSurah === 1) {
-                    const bismillahVariants = [
-                      "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
-                      "بِسْمِ ٱللَّهِ ٱلرَّحْمَنِ ٱلرَّحِيمِ",
-                      "بِسْمِ اللهِ الرَّحْمَنِ الرَّحِيمِ",
-                      "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ"
-                    ];
-                    let matched = false;
-                    for (const bism of bismillahVariants) {
-                      if (text.startsWith(bism)) {
-                        text = text.substring(bism.length).trim();
-                        matched = true;
-                        break;
-                      }
-                    }
-                    if (!matched && text.startsWith("بِسْمِ")) {
-                      const index = text.indexOf("الرَّحِيمِ");
-                      if (index !== -1) {
-                        text = text.substring(index + "الرَّحِيمِ".length).trim();
-                      } else {
-                        const indexAlternative = text.indexOf("ٱلرَّحِيمِ");
-                        if (indexAlternative !== -1) {
-                          text = text.substring(indexAlternative + "ٱلرَّحِيمِ".length).trim();
-                        }
-                      }
-                    }
-                  }
+                  let text = stripLeadingBismillah(currentSurah.number, ayah.numberInSurah, ayah.text);
 
                   return (
                     <span
@@ -938,9 +890,9 @@ export default function App() {
                       onClick={() => openTafsirModal(currentSurah.number, ayah.numberInSurah)}
                       title="اضغط لعرض التفسير ومعاني الكلمات"
                     >
-                      {formatQuranDisplayText(text)}{' '}
+                      {renderQuranTextWithWaqf(text)}{' '}
                       <span className="ayah-end">
-                        {`\u06DD${toArabicNumeral(ayah.numberInSurah)}`}
+                        {`\u202D\u06DD${toArabicNumeral(ayah.numberInSurah)}\u202C`}
                       </span>{' '}
                     </span>
                   );
@@ -1081,8 +1033,8 @@ export default function App() {
                 }}
               >
                 <span className="text-xs font-bold text-amber-700 block mb-1">الآية الكريمة</span>
-                <p id="tafsir-ayah-text" className="font-quran font-normal text-xl sm:text-2xl leading-[2.3]">
-                  ﴿ {formatQuranDisplayText(tafsirAyahCleanText)} ﴾
+                <p id="tafsir-ayah-text" className="font-quran font-normal text-2xl sm:text-[1.7rem] leading-[2.2]">
+                  ﴿ {renderQuranTextWithWaqf(tafsirAyahCleanText)} ﴾
                 </p>
               </div>
 
