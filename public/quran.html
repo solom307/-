@@ -170,6 +170,61 @@
             padding-bottom: calc(130px + env(safe-area-inset-bottom, 0px));
         }
 
+        .index-search-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            background-color: var(--card-bg);
+            border: 1.5px solid var(--border-color);
+            border-radius: 0.875rem;
+            padding: 0 0.75rem;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .index-search-wrapper:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(20, 83, 45, 0.12);
+        }
+
+        body.dark-mode .index-search-wrapper:focus-within {
+            box-shadow: 0 0 0 3px rgba(167, 243, 208, 0.16);
+        }
+
+        .index-search-icon {
+            color: var(--text-muted);
+            margin-left: 0.5rem;
+        }
+
+        .index-search-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            padding: 0.75rem 0;
+            font-size: 0.9rem;
+            color: var(--text-color);
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .index-search-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .index-search-input::-webkit-search-cancel-button {
+            display: none;
+        }
+
+        .index-search-clear {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.25rem;
+            border-radius: 9999px;
+            color: var(--text-muted);
+            margin-right: 0.25rem;
+        }
+
         #view-dua {
             padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px));
         }
@@ -311,6 +366,14 @@
             <h2 class="text-emerald-800 font-bold text-lg mb-3 flex items-center gap-2">
                 <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> فهرس السور
             </h2>
+            <div class="index-search-wrapper mb-4">
+                <svg class="w-4 h-4 index-search-icon shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input id="index-search-input" type="search" placeholder="ابحث عن سورة أو آية أو كلمة... (مثال: الحي القيوم أو 2:255)" aria-label="ابحث عن سورة أو آية" class="index-search-input" oninput="handleIndexSearch(this.value)">
+                <button id="index-search-clear" type="button" onclick="clearIndexSearch()" aria-label="مسح البحث" class="index-search-clear shrink-0 hidden cursor-pointer">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            <div id="search-results" class="hidden space-y-5"></div>
             <div id="surah-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
             </div>
         </section>
@@ -622,6 +685,256 @@
                 .replace(/\u06E6(?=\u0650?[\u0621-\u064A])/g, '\u0640\u06E7')
                 .replace(/([\u064B\u064C\u064D])[\u06E2\u06ED](?![\u0627\u0649\u0670\u06E4\u0653\s\u06D6-\u06DE\u06DF-\u06E1\u06E3\u06E9-\u06EC]*\u0628)/g, '$1');
 
+        const BISMILLAH_VARIANTS = [
+            "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
+            "بِسْمِ ٱللَّهِ ٱلرَّحْمَنِ ٱلرَّحِيمِ",
+            "بِسْمِ اللهِ الرَّحْمَنِ الرَّحِيمِ",
+            "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ"
+        ];
+
+        function stripLeadingBismillah(surahNumber, ayahNumber, text) {
+            let clean = (text || '').trim();
+            if (surahNumber !== 1 && surahNumber !== 9 && ayahNumber === 1) {
+                for (const variant of BISMILLAH_VARIANTS) {
+                    if (clean.startsWith(variant)) {
+                        clean = clean.slice(variant.length).trim();
+                        break;
+                    }
+                }
+                const normalizedPrefix = clean.replace(/[\u064B-\u065F\u0670]/g, '');
+                if (normalizedPrefix.startsWith('بسم ٱلله') || normalizedPrefix.startsWith('بسم الله')) {
+                    const words = clean.split(/\s+/);
+                    if (words.length >= 4) clean = words.slice(4).join(' ').trim();
+                }
+            }
+            return clean;
+        }
+
+        function normalizeArabicForSearch(text) {
+            const arabicDigits = '٠١٢٣٤٥٦٧٨٩';
+            return (text || '')
+                .replace(/[٠-٩]/g, d => String(arabicDigits.indexOf(d)))
+                .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E8\u06EA-\u06ED\u0640]/g, '')
+                .replace(/[أإآٱ]/g, 'ا')
+                .replace(/ى/g, 'ي')
+                .replace(/ة/g, 'ه')
+                .replace(/ؤ/g, 'و')
+                .replace(/ئ/g, 'ي')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        let normalizedAyahIndex = null;
+        let currentSearchQuery = '';
+        let visibleAyahResults = 50;
+        let lastSearchAyahs = [];
+
+        function getNormalizedAyahIndex() {
+            if (normalizedAyahIndex) return normalizedAyahIndex;
+            const surahs = window.QURAN_DATA;
+            if (!Array.isArray(surahs) || !surahs.length) return [];
+            const items = [];
+            surahs.forEach(surah => {
+                const surahName = SURAH_NAMES[surah.number - 1] || surah.name;
+                (surah.ayahs || []).forEach(ayah => {
+                    const cleanText = stripLeadingBismillah(surah.number, ayah.numberInSurah, ayah.text);
+                    items.push({
+                        surahNumber: surah.number,
+                        surahName,
+                        ayahNumber: ayah.numberInSurah,
+                        text: cleanText,
+                        normalized: normalizeArabicForSearch(cleanText),
+                        juz: ayah.juz,
+                        hizbQuarter: ayah.hizbQuarter
+                    });
+                });
+            });
+            normalizedAyahIndex = items;
+            return items;
+        }
+
+        function createSurahCardEl(number, name) {
+            const card = document.createElement('div');
+            card.className = "bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex items-center justify-between cursor-pointer active:bg-gray-50 transition-colors";
+            card.onclick = () => openSurah(number);
+
+            const left = document.createElement('div');
+            left.className = "flex items-center gap-4";
+            const badge = document.createElement('div');
+            badge.className = "w-10 h-10 rounded-full bg-emerald-50 text-emerald-800 flex items-center justify-center font-bold font-cairo border border-emerald-100";
+            badge.textContent = String(number);
+            const nameSpan = document.createElement('span');
+            nameSpan.className = "font-amiri text-xl font-bold text-gray-800";
+            nameSpan.textContent = name;
+            left.appendChild(badge);
+            left.appendChild(nameSpan);
+
+            card.appendChild(left);
+            card.insertAdjacentHTML('beforeend', '<svg class="w-4 h-4 text-gray-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>');
+            return card;
+        }
+
+        function renderSearchResults() {
+            const resultsEl = document.getElementById('search-results');
+            const listEl = document.getElementById('surah-list');
+            const clearBtn = document.getElementById('index-search-clear');
+            const raw = (currentSearchQuery || '').trim();
+
+            if (!raw) {
+                if (clearBtn) clearBtn.classList.add('hidden');
+                if (resultsEl) {
+                    resultsEl.classList.add('hidden');
+                    resultsEl.innerHTML = '';
+                }
+                if (listEl) listEl.classList.remove('hidden');
+                return;
+            }
+
+            if (clearBtn) clearBtn.classList.remove('hidden');
+            if (listEl) listEl.classList.add('hidden');
+            if (!resultsEl) return;
+            resultsEl.classList.remove('hidden');
+            resultsEl.innerHTML = '';
+
+            const normalized = normalizeArabicForSearch(raw);
+            const cleanedRef = normalized.replace(/^(سوره|سورة)\s+/, '');
+            const allSurahs = SURAH_NAMES.map((name, idx) => ({
+                number: idx + 1,
+                name,
+                normalized: normalizeArabicForSearch(name)
+            }));
+            const ayahIndex = getNormalizedAyahIndex();
+
+            let directMatch = null;
+            const numRef = cleanedRef.match(/^(\d{1,3})\s*[:\-،,/\s]\s*(\d{1,3})$/);
+            if (numRef) {
+                const sNum = parseInt(numRef[1], 10);
+                const aNum = parseInt(numRef[2], 10);
+                directMatch = ayahIndex.find(item => item.surahNumber === sNum && item.ayahNumber === aNum) || null;
+            } else {
+                const nameRef = cleanedRef.match(/^(.+?)\s*[:\-،,/]?\s*(?:ايه\s*)?(\d{1,3})$/);
+                if (nameRef) {
+                    const sQuery = nameRef[1].trim();
+                    const aNum = parseInt(nameRef[2], 10);
+                    const targetSurah = allSurahs.find(s => s.normalized === sQuery || s.normalized.includes(sQuery));
+                    if (targetSurah) {
+                        directMatch = ayahIndex.find(item => item.surahNumber === targetSurah.number && item.ayahNumber === aNum) || null;
+                    }
+                }
+            }
+
+            const matchingSurahs = allSurahs.filter(s => s.normalized.includes(cleanedRef) || String(s.number) === cleanedRef);
+            let matchingAyahs = [];
+            if (normalized.length >= 2 || directMatch) {
+                const matches = normalized.length >= 2 ? ayahIndex.filter(item => item.normalized.includes(normalized)) : [];
+                if (directMatch) {
+                    matchingAyahs = [
+                        directMatch,
+                        ...matches.filter(m => !(m.surahNumber === directMatch.surahNumber && m.ayahNumber === directMatch.ayahNumber))
+                    ];
+                } else {
+                    matchingAyahs = matches;
+                }
+            }
+            lastSearchAyahs = matchingAyahs;
+
+            if (matchingSurahs.length > 0) {
+                const sWrap = document.createElement('div');
+                const sHead = document.createElement('h3');
+                sHead.className = "text-sm font-bold text-emerald-800 mb-2.5";
+                sHead.textContent = `السور المطابقة (${toArabicNumeral(matchingSurahs.length)})`;
+                sWrap.appendChild(sHead);
+
+                const sGrid = document.createElement('div');
+                sGrid.className = "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3";
+                matchingSurahs.forEach(s => sGrid.appendChild(createSurahCardEl(s.number, s.name)));
+                sWrap.appendChild(sGrid);
+                resultsEl.appendChild(sWrap);
+            }
+
+            const aWrap = document.createElement('div');
+            const aHead = document.createElement('h3');
+            aHead.className = "text-sm font-bold text-emerald-800 mb-2.5";
+            aHead.textContent = `الآيات المطابقة (${toArabicNumeral(matchingAyahs.length)})`;
+            aWrap.appendChild(aHead);
+
+            if (matchingAyahs.length === 0) {
+                const emptyBox = document.createElement('div');
+                emptyBox.className = "bg-white rounded-xl border border-gray-100 p-5 text-center text-sm text-gray-500";
+                emptyBox.textContent = matchingSurahs.length > 0
+                    ? 'لا توجد آيات مطابقة لهذا النص.'
+                    : 'لا توجد نتائج مطابقة. جرّب كلمة أخرى أو رقم سورة وآية مثل 2:255.';
+                aWrap.appendChild(emptyBox);
+            } else {
+                const aList = document.createElement('div');
+                aList.className = "space-y-2.5";
+                matchingAyahs.slice(0, visibleAyahResults).forEach(item => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = "w-full text-right bg-white p-4 rounded-xl shadow-sm border border-gray-100 hover:border-emerald-300 transition-colors cursor-pointer";
+                    btn.onclick = () => openSurah(item.surahNumber, item.ayahNumber);
+
+                    const meta = document.createElement('div');
+                    meta.className = "flex flex-wrap items-center justify-between gap-2 mb-2 text-xs font-bold";
+                    const metaLeft = document.createElement('span');
+                    metaLeft.className = "text-emerald-800";
+                    metaLeft.textContent = `سورة ${item.surahName} • آية ${toArabicNumeral(item.ayahNumber)}`;
+                    meta.appendChild(metaLeft);
+
+                    const pos = getQuranPosition(item);
+                    if (pos) {
+                        const metaRight = document.createElement('span');
+                        metaRight.className = "text-gray-500 font-normal";
+                        metaRight.textContent = `الجزء ${toArabicNumeral(pos.juz)} • الحزب ${toArabicNumeral(pos.hizb)}`;
+                        meta.appendChild(metaRight);
+                    }
+
+                    const textP = document.createElement('p');
+                    textP.className = "font-quran text-xl leading-loose text-gray-800";
+                    textP.textContent = formatQuranDisplayText(item.text) + ' ';
+                    const endSpan = document.createElement('span');
+                    endSpan.className = "ayah-end";
+                    endSpan.textContent = `\u06DD${toArabicNumeral(item.ayahNumber)}`;
+                    textP.appendChild(endSpan);
+
+                    btn.appendChild(meta);
+                    btn.appendChild(textP);
+                    aList.appendChild(btn);
+                });
+
+                if (matchingAyahs.length > visibleAyahResults) {
+                    const moreBtn = document.createElement('button');
+                    moreBtn.type = 'button';
+                    moreBtn.className = "w-full py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold text-sm cursor-pointer active:scale-[0.99] transition-transform";
+                    moreBtn.textContent = `عرض المزيد (${toArabicNumeral(matchingAyahs.length - visibleAyahResults)} آية متبقية)`;
+                    moreBtn.onclick = () => {
+                        visibleAyahResults += 50;
+                        renderSearchResults();
+                    };
+                    aList.appendChild(moreBtn);
+                }
+
+                aWrap.appendChild(aList);
+            }
+
+            resultsEl.appendChild(aWrap);
+        }
+
+        function handleIndexSearch(val) {
+            currentSearchQuery = val;
+            visibleAyahResults = 50;
+            renderSearchResults();
+        }
+
+        function clearIndexSearch() {
+            const input = document.getElementById('index-search-input');
+            if (input) input.value = '';
+            currentSearchQuery = '';
+            visibleAyahResults = 50;
+            renderSearchResults();
+            if (input) input.focus();
+        }
+
         const toArabicNumeral = (num) => {
             const arabicNumbers = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
             return num.toString().split('').map(c => arabicNumbers[c]).join('');
@@ -915,8 +1228,10 @@
                     const el = document.getElementById(`ayah-${targetAyah}`);
                     if (el) {
                         el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                        el.style.backgroundColor = '#fef3c7';
-                        setTimeout(() => el.style.backgroundColor = 'transparent', 2000);
+                        el.style.backgroundColor = document.body.classList.contains('dark-mode')
+                            ? 'rgba(251, 191, 36, 0.25)'
+                            : '#fef3c7';
+                        setTimeout(() => el.style.backgroundColor = 'transparent', 2200);
                     }
                     updateVisibleAyahInReader();
                 }, 300);
