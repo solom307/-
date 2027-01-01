@@ -405,23 +405,38 @@ export default function App() {
 
   // Open surah
   const openSurah = (surahNumber: number, targetAyah: number | null = null) => {
+    // Dismiss mobile keyboard (e.g. when jumping from search input) and reset any viewport offset
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+    window.scrollTo(0, 0);
+
     setCurrentSurahId(surahNumber);
     setActiveAyahInView(targetAyah || 1);
     setCurrentView('reader');
 
     if (targetAyah) {
       setTimeout(() => {
+        window.scrollTo(0, 0);
+        const readerEl = document.getElementById('view-reader');
         const el = document.getElementById(`ayah-${targetAyah}`);
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (readerEl && el) {
+          const readerRect = readerEl.getBoundingClientRect();
+          const elRect = el.getBoundingClientRect();
+          const targetTop =
+            readerEl.scrollTop +
+            (elRect.top - readerRect.top) -
+            Math.max(24, (readerRect.height - elRect.height) / 2);
+          readerEl.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
           el.classList.add('ayah-highlight');
           setTimeout(() => {
             el.classList.remove('ayah-highlight');
           }, 2200);
         }
-      }, 300);
+      }, 200);
     } else {
       setTimeout(() => {
+        window.scrollTo(0, 0);
         const readerEl = document.getElementById('view-reader');
         if (readerEl) readerEl.scrollTop = 0;
       }, 0);
@@ -620,9 +635,9 @@ export default function App() {
   };
 
   return (
-    <div className="flex flex-col h-screen h-[100dvh]">
+    <div className="fixed inset-0 flex flex-col overflow-hidden">
       {/* Header */}
-      <header className="bg-emerald-900 text-amber-50 px-3 py-3 sm:p-4 shadow-md flex flex-wrap justify-between items-center gap-2 z-20 sticky top-0 shrink-0">
+      <header className="bg-emerald-900 text-amber-50 px-3 py-3 sm:p-4 shadow-md flex flex-wrap justify-between items-center gap-2 z-20 relative shrink-0">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           {currentView === 'reader' && (
             <button
@@ -700,7 +715,7 @@ export default function App() {
       )}
 
       {/* Main Container */}
-      <main className="flex-1 relative overflow-hidden bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDQwIDQwIj48cGF0aCBkPSJNMjAgMjBjNS41MjMgMCAxMC00LjQ3NyAxMC0xMHMtNC40NzctMTAtMTAtMTAtMTAtIGNwLTUuNTIzIDAtMTAtNC40NzctMTAtMTBzNC40NzctMQAxMC0xMCAxMCA0LjQ3NyAxMCAxMHYxMGgtMjB2LTEwaDIweiIgnZmlsbD0iIzE0NTMyZCIgZmlsbC1vcGFjaXR5PSIwLjAyIi8+PC9zdmc+')]">
+      <main className="flex-1 min-h-0 relative overflow-hidden bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDQwIDQwIj48cGF0aCBkPSJNMjAgMjBjNS41MjMgMCAxMC00LjQ3NyAxMC0xMHMtNC40NzctMTAtMTAtMTAtMTAtIGNwLTUuNTIzIDAtMTAtNC40NzctMTAtMTBzNC40NzctMQAxMC0xMCAxMCA0LjQ3NyAxMCAxMHYxMGgtMjB2LTEwaDIweiIgnZmlsbD0iIzE0NTMyZCIgZmlsbC1vcGFjaXR5PSIwLjAyIi8+PC9zdmc+')]">
         
         {/* Home View */}
         <section

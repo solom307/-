@@ -41,12 +41,19 @@
             --text-muted: #9ca3af;
         }
         
+        html, body {
+            height: 100%;
+            width: 100%;
+            margin: 0;
+            overflow: hidden;
+            overscroll-behavior: none;
+        }
+
         body {
             font-family: 'Cairo', sans-serif;
             background-color: var(--bg-color);
             color: var(--text-color);
             -webkit-tap-highlight-color: transparent;
-            overflow: hidden; 
         }
 
         .bg-white, .bg-amber-100 { background-color: var(--card-bg) !important; }
@@ -282,9 +289,9 @@
     <script src="./data/tafsir-data.js"></script>
     <script src="./data/gharib-data.js"></script>
 </head>
-<body class="flex flex-col h-screen h-[100dvh]">
+<body class="fixed inset-0 flex flex-col overflow-hidden">
 
-    <header class="bg-emerald-900 text-amber-50 px-3 py-3 sm:p-4 shadow-md flex flex-wrap justify-between items-center gap-2 z-20 sticky top-0 shrink-0">
+    <header class="bg-emerald-900 text-amber-50 px-3 py-3 sm:p-4 shadow-md flex flex-wrap justify-between items-center gap-2 z-20 relative shrink-0">
         <div class="flex items-center gap-2 sm:gap-3 min-w-0">
             <button id="btn-back" class="hidden text-lg sm:text-xl p-1.5 sm:p-2 active:scale-95 transition-transform shrink-0" onclick="goHome()" aria-label="العودة">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
@@ -316,7 +323,7 @@
         <span id="meta-quarter" class="whitespace-nowrap">الربع الأول</span>
     </div>
 
-    <main class="flex-1 relative overflow-hidden bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDQwIDQwIj48cGF0aCBkPSJNMjAgMjBjNS41MjMgMCAxMC00LjQ3NyAxMC0xMHMtNC40NzctMTAtMTAtMTAtMTAtIGNwLTUuNTIzIDAtMTAtNC40NzctMTAtMTBzNC40NzctMQAxMC0xMCAxMCA0LjQ3NyAxMCAxMHYxMGgtMjB2LTEwaDIweiIgnZmlsbD0iIzE0NTMyZCIgZmlsbC1vcGFjaXR5PSIwLjAyIi8+PC9zdmc+')]">
+    <main class="flex-1 min-h-0 relative overflow-hidden bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDQwIDQwIj48cGF0aCBkPSJNMjAgMjBjNS41MjMgMCAxMC00LjQ3NyAxMC0xMHMtNC40NzctMTAtMTAtMTAtMTAtIGNwLTUuNTIzIDAtMTAtNC40NzctMTAtMTBzNC40NzctMQAxMC0xMCAxMCA0LjQ3NyAxMCAxMHYxMGgtMjB2LTEwaDIweiIgnZmlsbD0iIzE0NTMyZCIgZmlsbC1vcGFjaXR5PSIwLjAyIi8+PC9zdmc+')]">
         
         <section id="view-home" class="view-section active p-4 pb-28">
             <!-- خانة تثبيت التطبيق -->
@@ -1205,15 +1212,28 @@
             switchView('reader');
             updateBookmarkIconState();
 
+            if (document.activeElement && typeof document.activeElement.blur === 'function') {
+                document.activeElement.blur();
+            }
+            window.scrollTo(0, 0);
+
             if (targetAyah) {
                 setTimeout(() => {
+                    window.scrollTo(0, 0);
+                    const readerEl = document.getElementById('view-reader');
                     const el = document.getElementById(`ayah-${targetAyah}`);
-                    if (el) {
-                        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    if (readerEl && el) {
+                        const readerRect = readerEl.getBoundingClientRect();
+                        const elRect = el.getBoundingClientRect();
+                        const targetTop =
+                            readerEl.scrollTop +
+                            (elRect.top - readerRect.top) -
+                            Math.max(24, (readerRect.height - elRect.height) / 2);
+                        readerEl.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
                         el.classList.add('ayah-highlight');
                         setTimeout(() => el.classList.remove('ayah-highlight'), 2200);
                     }
-                }, 300);
+                }, 200);
             } else {
                 const readerEl = document.getElementById('view-reader');
                 if (readerEl) readerEl.scrollTop = 0;

@@ -28,12 +28,19 @@ body.dark-mode {
     --text-muted: #9ca3af;
 }
 
+html, body {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+}
+
 body {
     font-family: 'Cairo', sans-serif;
     background-color: var(--bg-color);
     color: var(--text-color);
     -webkit-tap-highlight-color: transparent;
-    overflow: hidden; 
 }
 
 .bg-white, .bg-amber-100 { background-color: var(--card-bg) !important; }
