@@ -428,31 +428,66 @@ export default function App() {
     }
   };
 
-  // Intersection observer for tracking visible ayah
+  // Track visible ayah reliably (IntersectionObserver + scroll/rAF fallback for standalone PWA)
   useEffect(() => {
     if (currentView !== 'reader' || !currentSurah) return;
 
     const readerEl = document.getElementById('view-reader');
-    const ayahs = document.querySelectorAll('#view-reader .ayah-wrapper');
-    const options = {
-      root: readerEl,
-      rootMargin: "-10% 0px -70% 0px",
-      threshold: 0
+    if (!readerEl) return;
+    const ayahs = Array.from(readerEl.querySelectorAll('.ayah-wrapper')) as HTMLElement[];
+    if (ayahs.length === 0) return;
+
+    const updateActiveByScroll = () => {
+      const containerRect = readerEl.getBoundingClientRect();
+      const targetY = containerRect.top + Math.min(90, containerRect.height * 0.18);
+      let bestAyah: number | null = null;
+      for (const el of ayahs) {
+        const rect = el.getBoundingClientRect();
+        if (rect.bottom >= targetY) {
+          const attr = el.getAttribute('data-ayah');
+          if (attr) bestAyah = parseInt(attr, 10);
+          break;
+        }
+      }
+      if (bestAyah === null) {
+        const lastAttr = ayahs[ayahs.length - 1].getAttribute('data-ayah');
+        if (lastAttr) bestAyah = parseInt(lastAttr, 10);
+      }
+      if (bestAyah !== null) {
+        setActiveAyahInView(prev => (prev === bestAyah ? prev : bestAyah));
+      }
     };
 
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          const ayahAttr = entry.target.getAttribute('data-ayah');
-          if (ayahAttr) {
-            setActiveAyahInView(parseInt(ayahAttr, 10));
-          }
-        }
-      });
-    }, options);
+    const observer = new IntersectionObserver(
+      () => {
+        updateActiveByScroll();
+      },
+      {
+        root: readerEl,
+        rootMargin: '-8% 0px -70% 0px',
+        threshold: 0,
+      }
+    );
 
     ayahs.forEach(ayah => observer.observe(ayah));
-    return () => observer.disconnect();
+
+    let rafId: number | null = null;
+    const handleScroll = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        updateActiveByScroll();
+      });
+    };
+
+    readerEl.addEventListener('scroll', handleScroll, { passive: true });
+    updateActiveByScroll();
+
+    return () => {
+      observer.disconnect();
+      readerEl.removeEventListener('scroll', handleScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
   }, [currentView, currentSurah]);
 
   // Bookmark handler
@@ -642,6 +677,27 @@ export default function App() {
           )}
         </div>
       </header>
+
+      {/* Fixed Juz / Hizb / Quarter bar outside scroll container so it always shows in installed PWA */}
+      {currentView === 'reader' && currentSurah && activePosition && (
+        <div
+          id="reader-meta-bar"
+          className="reader-meta-bar flex flex-wrap items-center justify-around gap-x-2 gap-y-1 text-xs sm:text-sm font-cairo font-bold"
+          aria-label="موضع القراءة الحالي"
+        >
+          <span className="whitespace-nowrap">
+            الجزء <span style={{ color: 'var(--accent)' }}>{toArabicNumeral(activePosition.juz)}</span>
+          </span>
+          <span className="reader-meta-sep" aria-hidden="true" />
+          <span className="whitespace-nowrap">
+            الحزب <span style={{ color: 'var(--accent)' }}>{toArabicNumeral(activePosition.hizb)}</span>
+          </span>
+          <span className="reader-meta-sep" aria-hidden="true" />
+          <span className="whitespace-nowrap">
+            {activePosition.quarterName}
+          </span>
+        </div>
+      )}
 
       {/* Main Container */}
       <main className="flex-1 relative overflow-hidden bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDQwIDQwIj48cGF0aCBkPSJNMjAgMjBjNS41MjMgMCAxMC00LjQ3NyAxMC0xMHMtNC40NzctMTAtMTAtMTAtMTAtIGNwLTUuNTIzIDAtMTAtNC40NzctMTAtMTBzNC40NzctMQAxMC0xMCAxMCA0LjQ3NyAxMCAxMHYxMGgtMjB2LTEwaDIweiIgnZmlsbD0iIzE0NTMyZCIgZmlsbC1vcGFjaXR5PSIwLjAyIi8+PC9zdmc+')]">
@@ -845,29 +901,10 @@ export default function App() {
         {/* Reader View */}
         <section
           id="view-reader"
-          className={`view-section px-4 pt-0 pb-24 ${currentView === 'reader' ? 'active' : ''}`}
+          className={`view-section px-4 pt-4 pb-24 ${currentView === 'reader' ? 'active' : ''}`}
         >
           {currentSurah && (
             <>
-              {activePosition && (
-                <div
-                  id="reader-meta-bar"
-                  className="reader-meta-bar flex items-center justify-around gap-2 text-xs sm:text-sm font-cairo font-bold"
-                  aria-label="موضع القراءة الحالي"
-                >
-                  <span className="whitespace-nowrap">
-                    الجزء <span style={{ color: 'var(--accent)' }}>{toArabicNumeral(activePosition.juz)}</span>
-                  </span>
-                  <span className="reader-meta-sep" aria-hidden="true" />
-                  <span className="whitespace-nowrap">
-                    الحزب <span style={{ color: 'var(--accent)' }}>{toArabicNumeral(activePosition.hizb)}</span>
-                  </span>
-                  <span className="reader-meta-sep" aria-hidden="true" />
-                  <span className="whitespace-nowrap">
-                    {activePosition.quarterName}
-                  </span>
-                </div>
-              )}
 
               {currentSurah.number !== 1 && currentSurah.number !== 9 && (
                 <div id="bismillah-header" className="text-center mb-8 mt-2">

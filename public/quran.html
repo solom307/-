@@ -125,14 +125,15 @@
         }
 
         .reader-meta-bar {
-            position: sticky;
-            top: 0;
-            z-index: 10;
-            margin: 0 -1rem 1.25rem;
-            padding: 0.55rem 0.75rem;
+            position: relative;
+            z-index: 15;
+            flex-shrink: 0;
+            width: 100%;
+            min-height: 2.35rem;
+            padding: 0.5rem 0.75rem;
             background-color: var(--card-bg);
-            border-bottom: 1px solid var(--border-color);
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            border-bottom: 1.5px solid var(--border-color);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
             color: var(--primary);
         }
 
@@ -307,6 +308,14 @@
         </div>
     </header>
 
+    <div id="reader-meta-bar" class="reader-meta-bar hidden flex-wrap items-center justify-around gap-x-2 gap-y-1 text-xs sm:text-sm font-cairo font-bold" aria-label="موضع القراءة الحالي">
+        <span class="whitespace-nowrap">الجزء <span id="meta-juz" style="color: var(--accent);">١</span></span>
+        <span class="reader-meta-sep" aria-hidden="true"></span>
+        <span class="whitespace-nowrap">الحزب <span id="meta-hizb" style="color: var(--accent);">١</span></span>
+        <span class="reader-meta-sep" aria-hidden="true"></span>
+        <span id="meta-quarter" class="whitespace-nowrap">الربع الأول</span>
+    </div>
+
     <main class="flex-1 relative overflow-hidden bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDQwIDQwIj48cGF0aCBkPSJNMjAgMjBjNS41MjMgMCAxMC00LjQ3NyAxMC0xMHMtNC40NzctMTAtMTAtMTAtMTAtIGNwLTUuNTIzIDAtMTAtNC40NzctMTAtMTBzNC40NzctMQAxMC0xMCAxMCA0LjQ3NyAxMCAxMHYxMGgtMjB2LTEwaDIweiIgnZmlsbD0iIzE0NTMyZCIgZmlsbC1vcGFjaXR5PSIwLjAyIi8+PC9zdmc+')]">
         
         <section id="view-home" class="view-section active p-4 pb-28">
@@ -384,14 +393,7 @@
             </div>
         </section>
 
-        <section id="view-reader" class="view-section px-4 pt-0 pb-24">
-            <div id="reader-meta-bar" class="reader-meta-bar flex items-center justify-around gap-2 text-xs sm:text-sm font-cairo font-bold" aria-label="موضع القراءة الحالي">
-                <span class="whitespace-nowrap">الجزء <span id="meta-juz" style="color: var(--accent);">١</span></span>
-                <span class="reader-meta-sep" aria-hidden="true"></span>
-                <span class="whitespace-nowrap">الحزب <span id="meta-hizb" style="color: var(--accent);">١</span></span>
-                <span class="reader-meta-sep" aria-hidden="true"></span>
-                <span id="meta-quarter" class="whitespace-nowrap">الربع الأول</span>
-            </div>
+        <section id="view-reader" class="view-section px-4 pt-4 pb-24">
             <div id="bismillah-header" class="hidden text-center mb-8 mt-2">
                 <h2 class="font-quran font-normal text-3xl leading-relaxed text-emerald-900 bg-emerald-50 py-3 rounded-xl border border-emerald-100 shadow-sm inline-block px-10">
                     بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
@@ -887,18 +889,22 @@
             const btnBack = document.getElementById('btn-back');
             const bookmarkBtn = document.getElementById('header-bookmark-btn');
             const title = document.getElementById('header-title');
+            const metaBar = document.getElementById('reader-meta-bar');
             
             if (viewName === 'reader') {
                 btnBack.classList.remove('hidden');
                 bookmarkBtn.classList.remove('hidden');
+                if (metaBar) { metaBar.classList.remove('hidden'); metaBar.classList.add('flex'); }
                 title.textContent = SURAH_NAMES[currentSurahId - 1];
             } else if (viewName === 'home') {
                 btnBack.classList.add('hidden');
                 bookmarkBtn.classList.add('hidden');
+                if (metaBar) { metaBar.classList.add('hidden'); metaBar.classList.remove('flex'); }
                 title.textContent = "القرآن الكريم";
             } else if (viewName === 'dua') {
                 btnBack.classList.add('hidden');
                 bookmarkBtn.classList.add('hidden');
+                if (metaBar) { metaBar.classList.add('hidden'); metaBar.classList.remove('flex'); }
                 title.textContent = "دعاء الختم";
             }
             window.scrollTo(0,0);
